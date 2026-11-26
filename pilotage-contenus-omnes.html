@@ -1,0 +1,771 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pilotage des contenus – Omnes Education (aperçu)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --brand:#0E1B4D; --brand-ink:#FFFFFF; --brand-2:#E4007C;
+  --paper:#F4F5F9; --surface:#FFFFFF; --sunk:#ECEEF5; --ink:#0E1B4D; --muted:#5A6283; --line:#DADDE9;
+  --ok:#1E8A4C; --warn:#C9741A; --ko:#C2362B;
+  --w0:#7A84A3; --w1:#5B7BB5; --w2:#7A5BC4; --w3:#C9741A; --w4:#1E8A4C;
+  --font-d:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --font-b:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,sans-serif;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --brand:#0A1438; --brand-2:#FF4FA8;
+    --paper:#0C1330; --surface:#141D42; --sunk:#1C2752; --ink:#E9ECF7; --muted:#A0A8C6; --line:#2B3666;
+    --ok:#4CC27E; --warn:#E8A93B; --ko:#F07A70;
+    --w0:#8E97B5; --w1:#7F9BD3; --w2:#A88BEA; --w3:#E8A93B; --w4:#4CC27E;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --brand:#0A1438; --brand-2:#FF4FA8;
+  --paper:#0C1330; --surface:#141D42; --sunk:#1C2752; --ink:#E9ECF7; --muted:#A0A8C6; --line:#2B3666;
+  --ok:#4CC27E; --warn:#E8A93B; --ko:#F07A70;
+  --w0:#8E97B5; --w1:#7F9BD3; --w2:#A88BEA; --w3:#E8A93B; --w4:#4CC27E;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--font-b);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--brand)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brand-2);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+a{color:var(--brand-2)}
+
+/* header */
+.top{background:var(--brand);color:var(--brand-ink);position:sticky;top:env(safe-area-inset-top,0px);z-index:20}
+.top-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;padding:14px 0}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand svg{width:26px;height:26px}
+.brand small{display:block;font-size:12px;opacity:.75}
+.brand b{font:700 20px/1.1 var(--font-d)}
+.who{display:flex;align-items:center;gap:8px;font-size:13px}
+.who span{opacity:.8}
+.roles{display:flex;gap:4px;flex-wrap:wrap;background:color-mix(in srgb,var(--brand-ink) 10%,transparent);padding:3px;border-radius:10px}
+.roles button{border:0;background:none;color:var(--brand-ink);opacity:.8;border-radius:7px;padding:6px 12px;cursor:pointer;font-size:13.5px}
+.roles button[aria-pressed="true"]{background:var(--brand-ink);color:var(--brand);opacity:1;font-weight:600}
+.nav{display:flex;gap:2px}
+.nav button{border:0;background:none;color:var(--brand-ink);opacity:.75;padding:9px 12px 11px;border-bottom:3px solid transparent;cursor:pointer;font-weight:500}
+.nav button[aria-current="page"]{opacity:1;border-bottom-color:var(--brand-2)}
+.demo{background:color-mix(in srgb,var(--brand-2) 14%,var(--surface));color:var(--ink);font-size:13px;padding:7px 0}
+.demo .wrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.demo button{margin-left:auto}
+
+main{padding:24px 0 70px}
+h1{font:700 26px/1.15 var(--font-d);margin:0 0 6px;letter-spacing:-.01em}
+h2{font:700 18px/1.2 var(--font-d);margin:28px 0 10px}
+.lede{color:var(--muted);margin:0 0 20px;max-width:70ch}
+.note{color:var(--muted);font-size:13px}
+
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:7px;padding:7px 13px;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand);font-weight:600}
+.btn.accent{background:var(--brand-2);color:#fff;border-color:var(--brand-2);font-weight:600}
+.btn.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.btn.ko{color:var(--ko);border-color:color-mix(in srgb,var(--ko) 45%,var(--line))}
+.btn.sm{padding:4px 9px;font-size:12.5px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+
+/* the signature: workflow rail mirroring the 4-step process */
+.rail{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.rail .st{position:relative;padding:12px 14px 12px 18px;border-right:1px solid var(--line);min-width:0;cursor:pointer;background:none;border-top:0;border-bottom:0;border-left:0;text-align:left}
+.rail .st:last-child{border-right:0}
+.rail .st::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
+.rail .st:hover{background:var(--sunk)}
+.rail .st b{display:block;font:700 26px/1 var(--font-d)}
+.rail .st span{display:block;font-size:12.5px;color:var(--muted);margin-top:5px}
+.rail .st em{display:block;font-style:normal;font-size:11.5px;color:var(--muted)}
+@media (max-width:760px){.rail{grid-template-columns:repeat(2,minmax(0,1fr))}.rail .st{border-bottom:1px solid var(--line)}}
+
+/* tasks */
+.tasks{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.task{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.task h3{font:700 16px/1.2 var(--font-d);margin:0 0 2px;display:flex;justify-content:space-between;gap:10px}
+.task h3 .n{font-family:var(--font-b);font-size:13px;font-weight:600;background:var(--brand-2);color:#fff;border-radius:999px;padding:1px 9px;align-self:flex-start}
+.task h3 .n.z{background:var(--sunk);color:var(--muted)}
+.task p{margin:0 0 10px;color:var(--muted);font-size:13px}
+.tlist{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:330px;overflow:auto}
+.tlist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 9px;border-radius:8px;background:var(--sunk);font-size:13.5px}
+.tlist li small{display:block;color:var(--muted);font-size:12px}
+.tlist .acts{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+
+/* scenarios */
+.scards{display:grid;gap:14px}
+.scard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,420px);gap:18px;align-items:center;cursor:pointer;text-align:left;width:100%}
+.scard:hover{border-color:var(--muted)}
+@media (max-width:760px){.scard{grid-template-columns:1fr}}
+.scard h3{margin:0;font:700 17px/1.25 var(--font-d)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:5px;background:var(--sunk);color:var(--ink);white-space:nowrap}
+.tag.dg{background:color-mix(in srgb,var(--w2) 18%,transparent)}
+.tag.int{background:color-mix(in srgb,var(--w1) 18%,transparent)}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--sunk)}
+.bar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted);margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--c);margin-right:5px;vertical-align:-1px}
+
+/* phases (scenario-level sequence) */
+.phases{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.phases li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface);font-size:13px;position:relative}
+.phases li b{display:block;font-size:13.5px}
+.phases li .who2{color:var(--muted);font-size:12px}
+.phases li.done{border-color:color-mix(in srgb,var(--ok) 50%,var(--line))}
+.phases li.done::after{content:"✓";position:absolute;right:10px;top:8px;color:var(--ok);font-weight:700}
+.phases li.now{border:2px solid var(--brand-2)}
+.phases li .num{font:700 12px/1 var(--font-d);color:var(--muted);display:block;margin-bottom:4px}
+
+/* table */
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:12.5px;color:var(--muted);font-weight:600;white-space:nowrap;background:var(--surface)}
+tbody tr:last-child td{border-bottom:0}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;white-space:nowrap}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.filters select,.filters input{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:13px}
+.count{margin-left:auto;color:var(--muted);font-size:13px}
+
+/* modal */
+.scrim{position:fixed;inset:0;background:rgba(8,12,30,.5);z-index:40;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:5vh 12px calc(5vh + env(safe-area-inset-bottom,0px))}
+.scrim.on{display:flex}
+.modal{background:var(--surface);border-radius:14px;width:min(760px,100%);padding:22px 24px;border:1px solid var(--line)}
+.modal h2{margin:0 0 4px;font-size:21px}
+.steps{display:flex;gap:6px;margin:12px 0 18px;flex-wrap:wrap}
+.steps span{font-size:12.5px;padding:3px 10px;border-radius:999px;background:var(--sunk);color:var(--muted)}
+.steps span.on{background:var(--brand);color:var(--brand-ink)}
+.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.type{border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;background:var(--surface);text-align:left}
+.type b{display:block;font:700 15px/1.2 var(--font-d);margin-bottom:4px}
+.type span{font-size:12.5px;color:var(--muted)}
+.type[aria-pressed="true"]{border-color:var(--brand-2);box-shadow:0 0 0 2px color-mix(in srgb,var(--brand-2) 25%,transparent)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.form label{display:grid;gap:4px;font-size:12.5px;color:var(--muted)}
+.form label.full{grid-column:1/-1}
+.form input,.form select,.form textarea{background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:8px 10px;font-size:14px;color:var(--ink);width:100%}
+.form textarea{min-height:110px;resize:vertical}
+.pick{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.pick label{display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:13.5px;color:var(--ink)}
+.pick small{color:var(--muted)}
+.cbs{display:flex;flex-wrap:wrap;gap:8px 18px}
+.cbs label{display:flex;gap:6px;align-items:center;font-size:13.5px;color:var(--ink)}
+.mfoot{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.drawer-scrim{position:fixed;inset:0;background:rgba(8,12,30,.45);z-index:35;display:none}
+.drawer-scrim.on{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(720px,100%);background:var(--surface);z-index:36;transform:translateX(100%);transition:transform .2s ease;display:flex;flex-direction:column;border-left:1px solid var(--line);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.drawer.on{transform:none}
+@media (prefers-reduced-motion:reduce){.drawer{transition:none}}
+.dh{padding:16px 20px 12px;border-bottom:1px solid var(--line)}
+.dh h2{margin:6px 0 2px;font-size:20px}
+.db{overflow-y:auto;padding:14px 20px 40px;flex:1}
+.wfs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:12px 0 4px}
+.wfs span{font-size:11.5px;text-align:center;padding:6px 2px;border-radius:6px;background:var(--sunk);color:var(--muted);border-top:3px solid var(--c)}
+.wfs span.now{background:color-mix(in srgb,var(--c) 22%,var(--surface));color:var(--ink);font-weight:600}
+.wfs span.done{color:var(--ink)}
+.sec{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:14px}
+.sec>header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.sec>header b{font:700 16px/1.2 var(--font-d)}
+.sec.active{border:2px solid var(--brand-2)}
+.chk{font-size:12px;font-weight:600;padding:1px 9px;border-radius:999px;white-space:nowrap}
+.chk.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.chk.ko{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
+.ctr{font-size:11.5px;color:var(--muted);text-align:right;margin-top:-6px}
+.ctr.ok{color:var(--ok)} .ctr.ko{color:var(--warn)}
+.qc{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.qc li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;font-size:13.5px;padding:6px 9px;border-radius:8px;background:var(--sunk)}
+.qc li i{font-style:normal;font-weight:700;text-align:center}
+.qc li.ok i{color:var(--ok)} .qc li.ko i{color:var(--ko)} .qc li.warn i{color:var(--warn)}
+.qc small{display:block;color:var(--muted);font-size:12px}
+.hist{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13px}
+.hist li{border-left:3px solid var(--line);padding:2px 0 2px 10px}
+.hist time{display:block;color:var(--muted);font-size:12px}
+.ro{font-size:12.5px;color:var(--muted);margin:0 0 8px}
+.rowlink{cursor:pointer}
+.rowlink:hover td{background:var(--sunk)}
+.linkbtn{border:0;background:none;padding:0;color:var(--ink);text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;font:inherit}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--brand);color:#fff;padding:9px 16px;border-radius:8px;font-size:13.5px;z-index:60;display:none;max-width:92vw}
+.toast.on{display:block}
+.back{border:0;background:none;color:var(--muted);cursor:pointer;padding:0;margin-bottom:8px;font-size:13.5px}
+.empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:10px;font-size:13.5px}
+.kv{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted);margin:4px 0 14px}
+.kv b{color:var(--ink);font-weight:600}
+@media (prefers-reduced-motion:no-preference){.scrim.on .modal{animation:pop .16s ease-out}@keyframes pop{from{transform:translateY(8px);opacity:0}}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="top-row">
+      <div class="brand"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M3 15a10 10 0 0 1 20 0" fill="none" stroke="var(--brand-2)" stroke-width="3.2" stroke-linecap="round"/><path d="M8 15a5 5 0 0 1 10 0" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg><div><small>Omnes Education</small><b>Pilotage des contenus</b></div></div>
+      <div class="who"><span id="role-lbl">Vous êtes</span><div class="roles" role="group" aria-labelledby="role-lbl" id="roles"></div></div>
+    </div>
+    <nav class="nav" id="nav">
+      <button data-v="home">Mes actions</button>
+      <button data-v="scen">Scénarios</button>
+      <button data-v="process">Processus</button>
+    </nav>
+  </div>
+</header>
+<div class="demo"><div class="wrap"><span>Aperçu avec des données de démonstration : vos actions sont gardées dans ce navigateur uniquement.</span><button class="btn sm" id="reset">Réinitialiser la démo</button></div></div>
+<main class="wrap" id="main"></main>
+<div class="scrim" id="scrim" role="dialog" aria-modal="true"><div class="modal" id="modal"></div></div>
+<div class="drawer-scrim" id="dscrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="d-title"><div class="dh" id="dh"></div><div class="db" id="db"></div></aside>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const SRC = {"programmes":[["INSEEC MSc","MSc (Bac+5)","Finance · Finance","Private Equity, Analyste & Marchés Non Cotés","",""],["INSEEC MSc","MSc (Bac+5)","Finance · Gestion de Patrimoine","Gestion de Fortune & Banque Privée","Gestion de Patrimoine & Banque Privée",""],["INSEEC MSc","MSc (Bac+5)","Finance · Finance","Finance Durable & Reporting ESG","",""],["INSEEC MSc","MSc (Bac+5)","Finance · Assurance","Métiers de l'Assurance","Assurance & Gestion des Risques",""],["INSEEC MSc","MSc (Bac+5)","Management · ESS","Management de l'ESS & des Organisations à Impact","",""],["INSEEC MSc","MSc (Bac+5)","Management · Business Development","Management & Sales Operations","",""],["INSEEC MSc","MSc (Bac+5)","Management · Business Development","Management Commercial & IA","",""],["INSEEC MSc","MSc (Bac+5)","Management · Qualité","QHSE - Management de la Qualité","QHSE : Qualité, Hygiène, Sécurité & Environnement",""],["INSEEC MSc","MSc (Bac+5)","Marketing · Marketing B2B","Marketing B2B, Growth & Product Marketing","Marketing Digital B2B & Growth Marketing",""],["INSEEC MSc","MSc (Bac+5)","Marketing · Santé","Marketing B2B, Growth & Product Marketing","",""],["INSEEC MSc","MSc (Bac+5)","Online · Achats","Manager des Achats et de la Logitisque - Online","Achats, Logistique & Supply Chain - En ligne",""],["INSEEC MSc","MSc (Bac+5)","Online · IA","Manager IA & Data - Online","",""],["INSEEC MSc","MSc (Bac+5)","Online · Management de Projet","Management de Projet - Online","",""],["INSEEC MSc","MSc (Bac+5)","Online · Communication","Communication, Stratégie Digitale & IA - Online","",""],["INSEEC MSc","MSc (Bac+5)","Inter · Business Development","Aéronautique, Spatial & Défense : Business Development & Supply Chain","",""],["INSEEC Bachelor","Bachelor (Bac+3)","Finance","Finance & gestion immobilière","",""],["INSEEC Bachelor","Bachelor (Bac+3)","Finance","Courtage & assurance","",""],["INSEEC Bachelor","Bachelor (Bac+3)","Finance","Finance, comptabilité & contrôle de gestion","",""],["INSEEC Bachelor","Bachelor (Bac+3)","Business","Sales & Négociation","Commerce, Vente & Négociation Commerciale",""],["INSEEC Bachelor","Bachelor (Bac+3)","Business","Retail & e-Business","E-commerce & Management du Retail",""],["INSEEC Bachelor","Bachelor (Bac+3)","Business","Chef de projet","",""],["INSEEC Bachelor","Bachelor (Bac+3)","Business","Business Management & Entrepreneuriat","",""],["INSEEC Bachelor","Bachelor (Bac+3)","Digital","Social Media","Community Management & Social Media",""],["INSEEC Bachelor","Bachelor (Bac+3)","Communication","Communication digitale","",""],["INSEEC Bachelor","Bachelor (Bac+3) – 100 % Online","Offre 100 % Online","International business (RNCP 38604)","",""],["INSEEC Bachelor","Bachelor (Bac+3) – 100 % Online","Offre 100 % Online","Développement de produit (RNCP 38605)","Chef de Produit & Marketing Produit (RNCP 38605)",""],["INSEEC Bachelor","Bachelor (Bac+3) – 100 % Online","Offre 100 % Online","Webmarketing (RNCP 38605)","",""],["Sup de Pub","Entrée / Bac+2 / M1","Nouvelles entrées","BTS Communication","",""],["Sup de Pub","Entrée / Bac+2 / M1","Nouvelles entrées","Titre DRIEETS Montage (RNCP34348)","Montage Vidéo & Postproduction Audiovisuelle (RNCP34348)",""],["Sup de Pub","Entrée / Bac+2 / M1","Nouvelles entrées","Abroad certifiant","Communication Internationale - Année Certifiante à l'Étranger",""],["Sup de Pub","Bachelor (Bac+3)","Bachelors FALL27","Social Media & Création de Contenus","Community Management & Création de Contenu",""],["Sup de Pub","Bachelor (Bac+3)","Bachelors FALL27","UX/UI & Design d'Interface","UX UI Design & Webdesign",""],["Sup de Pub","Bachelor (Bac+3)","Bachelors FALL27","Relations Presse, Influence & Réputation","",""],["Sup de Pub","Bachelor (Bac+3)","Bachelors FALL27","Creative Communication","Direction Artistique & Communication Visuelle",""],["Sup de Pub","Bachelor (Bac+3)","Bachelors FALL27","Communication & Stratégie Digitale","",""],["Sup de Pub","Bachelor (Bac+3)","Bachelors FALL27","Marketing, Data & IA","",""],["Sup de Pub","MSc (Bac+5)","Création, design & UX","Motion Design, 3D & Création Générative","",""],["Sup de Pub","MSc (Bac+5)","Création, design & UX","Brand Design & Packaging Responsable","Design Graphique & Packaging Éco-responsable",""],["Sup de Pub","MSc (Bac+5)","Création, design & UX","Creative Design & Advertising","Direction de Création & Publicité",""],["Sup de Pub","MSc (Bac+5)","Création, design & UX","CX & Design Services","Expérience Client (CX) & Design de Services",""],["Sup de Pub","MSc (Bac+5)","Création, design & UX","UX Design & Innovation","",""],["Sup de Pub","MSc (Bac+5)","Digital & data","Search, GEO & Contenus à l'ère de l'IA","Référencement Naturel (SEO), GEO & Contenus IA",""],["Sup de Pub","MSc (Bac+5)","Digital & data","Retail Media & Social Commerce","E-commerce, Retail Media & Social Commerce",""],["Sup de Pub","MSc (Bac+5)","Digital & data","Stratégie de Communication & Marketing Digital","",""],["Sup de Pub","MSc (Bac+5)","Marque & innovation","Communication & Marketing","",""],["Sup de Pub","MSc (Bac+5)","Com responsable, institutionnelle & international","Communication Responsable & Chargé de projets RSE","RSE & Communication Responsable",""],["Sup de Pub","MSc (Bac+5)","Com responsable, institutionnelle & international","Affaires Publiques, Communication & Lobbying","",""],["Sup de Pub","MSc (Bac+5)","Com responsable, institutionnelle & international","Communication Interne, Marque Employeur & Culture d'Entreprise","Communication Interne & Marque Employeur",""],["HEIP","Bachelor (Bac+3)","Bachelor","Diplomatie, Relations & coopérations internationales","Relations Internationales & Diplomatie",""],["HEIP","Bachelor (Bac+3)","Bachelor","Action humanitaire, Politiques de Développement & Gestion de Crises","Action Humanitaire, Développement & Gestion de Crise",""],["HEIP","Bachelor (Bac+3)","Bachelor","Affaires Européennes","Sciences Politiques & Affaires Européennes",""],["HEIP","Bachelor (Bac+3)","Bachelor","Développement, Management & Attractivité des Territoires","Développement Territorial & Management des Collectivités",""],["HEIP","Bachelor (Bac+3)","Bachelor","Affaires Internationales, Finance & Intelligence Economique","",""],["HEIP","Bachelor (Bac+3)","Bachelor","International Affairs, Finance & Competitive intelligence","",""],["HEIP","MSc (Bac+5)","MSc ERCI (RNCP 39853)","Action humanitaire, politiques de développement et gestion de crises","Management de Projets Humanitaires & Gestion de Crises",""],["HEIP","MSc (Bac+5)","MSc ERCI (RNCP 39853)","IA, intelligence économique et cybersécurité internationale","",""],["HEIP","MSc (Bac+5)","MSc ERCI (RNCP 39853)","Intelligence économique, finance et affaires internationales","",""],["HEIP","MSc (Bac+5)","MSc ERCI (RNCP 39853)","Competitive intelligence, Finance and International Affairs","",""],["HEIP","MSc (Bac+5)","MSc MIAP","Affaires Européennes","Affaires Européennes & Politiques Publiques",""],["HEIP","MSc (Bac+5)","MSc MIAP","Développement, Management & Attractivité des Territoires","Management Public & Développement des Territoires",""]],"metiers":[["Finance","Hedge Funds & Alternative Investments","Trader","P2","À valider"],["Finance","Private Banking & Wealth Management","Wealth manager","P1","À valider"],["Finance","Private Equity & Investment Banking","Investment banker","P1","À valider"],["Finance","Private Equity & Investment Banking","Private equity analyst","P1","À valider"],["Finance","Private Banking & Wealth Management","Private banker","P2","À valider"],["Finance","Hedge Funds & Alternative Investments","Asset manager","P2","À valider"],["Finance","MSc in Finance","Financial analyst","P2","À valider"],["Finance / Durable","MSc in Finance / MSc Sustainability","ESG analyst","P2","À valider"],["Finance","Private Banking & Wealth Management","Family officer","P3","À valider"],["Finance","MSc in Finance","Compliance officer","P3","À valider"],["Yachting","Yachting Industry","Yacht broker","P1","À valider"],["Yachting","Yachting Industry","Yacht manager","P1","À valider"],["Yachting","Yachting Industry","Charter manager","P3","À valider"],["Immobilier","Real Estate Management & Financing","Real estate asset manager","P2","À valider"],["Immobilier","Real Estate Management & Financing","Real estate investment manager","P2","À valider"],["Immobilier","Real Estate Management & Financing","Property manager","P3","À valider"],["Développement durable","MSc Sustainability & Innovation","CSR manager","P1","À valider"],["Développement durable","MSc Sustainability & Innovation","Chief Sustainability Officer","P3","À valider"],["Développement durable","MSc Sustainability & Innovation","Innovation manager","P3","À valider"],["Hôtellerie","Luxury Hospitality & Event Management","Hotel revenue manager","P2","À valider"],["Hôtellerie","Luxury Hospitality & Event Management","Luxury wedding planner","P3","À valider"],["Hôtellerie","Luxury Hospitality & Event Management","Guest relations manager","P3","À valider"],["Luxe","MSc in Luxury Management","Luxury store manager","P2","À valider"],["Luxe","Luxury Brand Management","Luxury client advisor","P2","À valider"],["Luxe","Luxury Fashion & Accessories Management","Fashion brand manager","P2","À valider"],["Luxe","Luxury Fashion & Accessories Management","Fashion buyer","P3","À valider"],["Luxe","Luxury Brand Management","CRM manager","P3","À valider"],["Sport","MSc in Sports Business Management","Sports agent","P1","À valider"],["Sport","MSc in Sports Business Management","Sports event manager","P2","À valider"],["Sport","MSc in Sports Business Management","Club general manager","P2","À valider"],["Sport","MSc in Sports Business Management","Athlete marketing manager","P3","À valider"],["Sport","MSc in Sports Business Management","Sports performance analyst","P3","À valider"],["Management international","MSc in International Management","International business developer","P2","À valider"],["Management international","MBA","Strategy consultant","P2","À valider"],["Management international","MSc in International Management","International project manager","P3","À valider"],["Développement durable","MSc Sustainability & Innovation","HSE manager","P2","À valider"],["Hôtellerie","Luxury Hospitality & Event Management","Food & beverage manager","P1","À valider"],["Luxe","MSc in Luxury Management","Visual merchandiser","P1","À valider"],["Hôtellerie","Luxury Hospitality & Event Management","Event manager","P1","À valider"],["Développement durable","MSc Sustainability & Innovation","HSE manager","P1","À valider"],["Hôtellerie","Luxury Hospitality & Event Management","Hotel manager","P2","À valider"],["Luxe","Luxury Brand Management","Luxury brand manager","P2","À valider"],["Luxe","MSc in Luxury Management","E-reputation manager","P2","À valider"],["Sport","MSc in Sports Business Management","Esport manager","P2","À valider"],["Luxe","MSc in Luxury Management","Luxury retail buyer","P3","À valider"]]};
+
+/* ---------- référentiels ---------- */
+const ROLES = [
+  {id:"cdp",  nom:"Chef de projet", qui:"Félix", desc:"Lance les scénarios, suit l’avancement et débloque."},
+  {id:"seo",  nom:"SEO Pixalione",  qui:"Pixalione", desc:"Mots-clés, briefs SEO/GEO, contrôle."},
+  {id:"cont", nom:"Pôle contenu",   qui:"Michael", desc:"Génération Draft & Goal, rédaction, relecture, publication."},
+  {id:"ecole",nom:"École",          qui:"Resp. communication", desc:"Valide les intitulés, fournit faits et charte."}
+];
+const ECOLES = ["INSEEC","HEIP","Sup de Pub","IUM","ECE","ESCE","Liora"];
+// Étapes du workflow de chaque contenu (schéma en 4 étapes + publié)
+const WF = [
+  {k:0, nom:"Brief SEO/GEO", role:"seo",  c:"--w0", act:"Rédiger le brief"},
+  {k:1, nom:"Génération",    role:"cont", c:"--w1", act:"Générer"},
+  {k:2, nom:"Contrôle",      role:"cont", c:"--w2", act:"Contrôler"},
+  {k:3, nom:"Publication",   role:"cont", c:"--w3", act:"Publier"},
+  {k:4, nom:"En ligne",      role:null,   c:"--w4", act:""}
+];
+const CTYPES = {
+  page:  {nom:"Page programme", prod:"Interne Omnes", dg:false},
+  guide: {nom:"Guide métier",   prod:"Draft & Goal + relecture", dg:true},
+  fiche: {nom:"Fiche métier",   prod:"Draft & Goal + relecture", dg:true},
+  faq:   {nom:"FAQ",            prod:"Draft & Goal + relecture", dg:true},
+  article:{nom:"Article",       prod:"Draft & Goal + relecture", dg:true},
+  optim: {nom:"Optimisation de page", prod:"Interne Omnes", dg:false}
+};
+// Scénarios d’entrée : chaque type déclenche une suite de phases
+const STYPES = {
+  programmes:{nom:"Nouveaux programmes", desc:"Une école lance des programmes : intitulés, mots-clés, puis pages, guides et FAQ.", unite:"programme",
+    phases:[["Validation des intitulés","ecole"],["Import des mots-clés","seo"],["Contenus à produire","cdp"],["Production","cont"],["Suivi de performance","seo"]],
+    defaut:["page","guide","faq"]},
+  metiers:{nom:"Guides et fiches métiers", desc:"Refonte ou nouveau diplôme : liste des métiers à valider puis production Draft & Goal.", unite:"métier",
+    phases:[["Validation des métiers","ecole"],["Import des mots-clés","seo"],["Contenus à produire","cdp"],["Production","cont"],["Suivi de performance","seo"]],
+    defaut:["guide"]},
+  optim:{nom:"Optimisation de pages existantes", desc:"Pages déjà en ligne à retravailler (ex. POC SEO conversion INSEEC).", unite:"page",
+    phases:[["Validation de la liste","ecole"],["Import des mots-clés","seo"],["Contenus à produire","cdp"],["Production","cont"],["Suivi de performance","seo"]],
+    defaut:["optim"]},
+  demande:{nom:"Demande ponctuelle", desc:"Une école demande un article, une FAQ ou une page hors calendrier.", unite:"sujet",
+    phases:[["Validation du sujet","ecole"],["Import des mots-clés","seo"],["Contenus à produire","cdp"],["Production","cont"],["Suivi de performance","seo"]],
+    defaut:["article"]}
+};
+
+/* ---------- état ---------- */
+const KEY = "omnes-pilotage-contenus-v2";
+let S = load() || seed();
+let UI = {role: "cdp", view:"home", scen:null, wf:null, q:""};
+try{ const r = localStorage.getItem(KEY+"-role"); if(r && ROLES.some(x=>x.id===r)) UI.role = r; }catch(e){}
+
+function uid(){ return Math.random().toString(36).slice(2,9); }
+function today(){ return new Date().toISOString().slice(0,10); }
+function addDays(d,n){ const x = new Date(d+"T00:00:00Z"); x.setUTCDate(x.getUTCDate()+n); return x.toISOString().slice(0,10); }
+function frDate(s){ if(!s) return "—"; const [y,m,d]=s.split("-"); return d+"/"+m+"/"+y; }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function load(){ try{ const t = localStorage.getItem(KEY); return t ? JSON.parse(t) : null; }catch(e){ return null; } }
+
+function mkContents(sc, el, types){
+  return types.map(t => ({id:uid(), type:t, titre:titreContenu(t, el), wf:0, reprises:0, url:"", kw:el.kw||""}));
+}
+function titreContenu(t, el){
+  const n = el.intitule || el.titre;
+  if(t==="page") return "Page programme : "+n;
+  if(t==="guide") return "Guide métier : "+(el.metier||n);
+  if(t==="fiche") return "Fiche métier : "+(el.metier||n);
+  if(t==="faq") return "FAQ : "+n;
+  if(t==="article") return "Article : "+n;
+  return "Optimisation : "+n;
+}
+function demoBrief(c, el){
+  const k = c.kw || el.intitule.toLowerCase();
+  return {kw:k, kw2:"career, salary, skills, how to become a "+k, title:("How to Become a "+el.intitule+": Career Guide").slice(0,58), meta:("Discover the "+el.intitule+" career: missions, skills, salary and the IUM programmes that lead there, in Monaco.").padEnd(142,".").slice(0,150),
+    h1:"How to become a "+el.intitule, plan:"H2 : What does a "+el.intitule+" do?\nH2 : Key skills\nH2 : Salary and career prospects\nH2 : Which programme to choose?\nH2 : FAQ", longueur:"1200",
+    gap:"missions, skills, salary, career path, Monaco, finance, network, internship, MSc, recruitment, clients, portfolio, compliance, analysis, negotiation, international, luxury, ethics, experience, certification, team, strategy, market, investment, advisory, wealth, banking, risk, reporting, regulation, interview, CV, alumni, career center, AACSB, mentoring, english, multicultural, leadership, opportunities",
+    liens:"https://www.monaco.edu/msc-finance/ ; MSc in Finance ; H2 Which programme\nhttps://www.monaco.edu/admissions/ ; admissions ; conclusion\nhttps://www.monaco.edu/career-center/ ; career center ; H2 Salary\nhttps://www.monaco.edu/bba/ ; BBA ; H2 Which programme",
+    geoResume:true, geoQA:true};
+}
+function demoText(c, el){
+  const k = c.kw || el.intitule;
+  return "H1 : How to become a "+el.intitule+"\nA "+k+" builds a career at the crossroads of finance, clients and strategy. In Monaco, the profession benefits from a dense network of private banks, family offices and investors. This guide explains the missions, the skills recruiters expect, the salary range and the IUM programmes that lead there, with testimonials from alumni and figures from the IUM Career Center. You will also find the questions candidates ask most often before applying.\nH2 : What does a "+el.intitule+" do?\nMissions, clients, analysis and reporting in an international environment.\nH2 : Key skills\nAnalysis, negotiation, compliance and english.\nH2 : Salary and career prospects\nSalary depends on experience and market.\nH2 : Which programme to choose?\nThe MSc in Finance https://www.monaco.edu/msc-finance/ and the BBA https://www.monaco.edu/bba/ prepare for this career.\nH2 : FAQ\nIs the programme taught in english?\nWhat is the average salary?\nDo I need an internship?";
+}
+function demoFill(c, el){
+  if(c.wf>=1) c.brief = demoBrief(c, el);
+  if(c.wf>=2){ c.texte = demoText(c, el); c.source = "Draft & Goal"; }
+  c.hist = [];
+  if(c.wf>=1) c.hist.unshift({at:new Date(Date.now()-6*864e5).toISOString(), role:"seo", txt:"Brief rédigé"});
+  if(c.reprises) c.hist.unshift({at:new Date(Date.now()-3*864e5).toISOString(), role:"cont", txt:"À reprendre : ton trop générique, ajouter des chiffres IUM sourcés"});
+  if(c.wf>=2) c.hist.unshift({at:new Date(Date.now()-2*864e5).toISOString(), role:"cont", txt:"Généré avec Draft & Goal"});
+  if(c.wf>=3) c.hist.unshift({at:new Date(Date.now()-864e5).toISOString(), role:"cont", txt:"Contrôle validé"});
+  if(c.wf>=4) c.hist.unshift({at:new Date().toISOString(), role:"cont", txt:"Publié"});
+}
+function seed(){
+  const P = SRC.programmes, M = SRC.metiers, now = today();
+  const scs = [];
+  // Scénario 1 : INSEEC nouveaux programmes (en attente de validation)
+  const ins = {id:uid(), type:"programmes", ecole:"INSEEC", titre:"INSEEC – Nouveaux programmes 2026-2027", echeance:addDays(now,75), cree:now, phase:0, types:STYPES.programmes.defaut.slice(), charte:"", elements:[]};
+  P.filter(p => p[0].startsWith("INSEEC")).forEach(p => ins.elements.push({id:uid(), titre:p[3], intitule:p[3], propose:p[4], niveau:p[1], pole:p[2], marque:p[0], valid:"À valider", kw:"", vol:null, contenus:[]}));
+  scs.push(ins);
+  // Scénario 2 : HEIP nouveaux programmes
+  const he = {id:uid(), type:"programmes", ecole:"HEIP", titre:"HEIP – Nouveaux programmes 2026-2027", echeance:addDays(now,90), cree:now, phase:0, types:["page","faq"], charte:"", elements:[]};
+  P.filter(p => p[0]==="HEIP").forEach(p => he.elements.push({id:uid(), titre:p[3], intitule:p[3], propose:p[4], niveau:p[1], pole:p[2], marque:p[0], valid:"À valider", kw:"", vol:null, contenus:[]}));
+  scs.push(he);
+  // Scénario 3 : IUM refonte, guides métiers (déjà avancé pour la démo)
+  const ium = {id:uid(), type:"metiers", ecole:"IUM", titre:"IUM – Refonte : guides métiers", echeance:"2027-01-08", cree:addDays(now,-20), phase:3, types:["guide"], charte:"Brand kit IUM : rédaction en anglais, ton prestigieux et international.", elements:[]};
+  const demoKw = {"Wealth manager":["wealth manager",1900],"Investment banker":["investment banker",3600],"Private equity analyst":["private equity analyst",1300]};
+  M.forEach((m,i) => {
+    const p1 = m[3]==="P1";
+    const el = {id:uid(), titre:m[2], metier:m[2], intitule:m[2], programme:m[1], pole:m[0], prio:m[3], valid: p1 ? "Validé" : "À valider", kw:"", vol:null, contenus:[]};
+    if(p1){ const k = demoKw[m[2]] || [m[2].toLowerCase(), 200+((i*137)%1400)]; el.kw = k[0]; el.vol = k[1];
+      el.contenus = mkContents(ium, el, ["guide"]); el.contenus[0].wf = [4,4,3,2,2,1,1,1,0,0,0][i%11]; if(el.contenus[0].wf===4) el.contenus[0].url = "https://www.monaco.edu/career-guides/"+k[0].replace(/\s+/g,"-")+"/"; if(i%5===2 && el.contenus[0].wf===1) el.contenus[0].reprises = 1; demoFill(el.contenus[0], el); }
+    ium.elements.push(el);
+  });
+  scs.push(ium);
+  return {scenarios:scs, journal:[{at:new Date().toISOString(), role:"cdp", txt:"Démo initialisée : 3 scénarios (INSEEC, HEIP, IUM)."}]};
+}
+
+/* ---------- utilitaires ---------- */
+const $ = s => document.querySelector(s);
+function el(tag, attrs, ...kids){ const e = document.createElement(tag); if(attrs) for(const [k,v] of Object.entries(attrs)){ if(v==null||v===false) continue; if(k==="text") e.textContent=v; else if(k==="style") e.setAttribute("style",v); else if(k.startsWith("on")) e.addEventListener(k.slice(2),v); else e.setAttribute(k, v===true?"":v); } for(const k of kids){ if(k==null||k===false) continue; e.append(k.nodeType?k:document.createTextNode(String(k))); } return e; }
+function toast(t){ const e=$("#toast"); e.textContent=t; e.classList.add("on"); clearTimeout(toast._t); toast._t=setTimeout(()=>e.classList.remove("on"),2800); }
+function role(){ return ROLES.find(r=>r.id===UI.role); }
+function log(txt){ S.journal.unshift({at:new Date().toISOString(), role:UI.role, txt}); S.journal = S.journal.slice(0,200); save(); }
+const META = new WeakMap();
+const allContents = sc => sc.elements.flatMap(e => e.contenus.map(c => { META.set(c,{el:e, sc}); return c; }));
+const elOf = c => META.get(c).el, scOf = c => META.get(c).sc;
+const fmt = n => n==null ? "—" : Number(n).toLocaleString("fr-FR");
+
+/* phase calculée à partir de l’état réel */
+function phaseOf(sc){
+  const els = sc.elements, valid = els.filter(e=>e.valid==="Validé");
+  if(els.some(e=>e.valid==="À valider") && !valid.length) return 0;
+  if(els.some(e=>e.valid==="À valider")) return 0;
+  if(valid.some(e=>!e.kw)) return 1;
+  if(valid.every(e=>!e.contenus.length)) return 2;
+  const cs = allContents(sc);
+  if(cs.some(c=>c.wf<4)) return 3;
+  return 4;
+}
+function canAct(r){ return UI.role===r; }
+
+/* ---------- rendu ---------- */
+function renderHeader(){
+  const box = $("#roles"); box.textContent = "";
+  for(const r of ROLES) box.append(el("button",{"aria-pressed":r.id===UI.role?"true":"false",title:r.desc,onclick:()=>{ UI.role=r.id; try{ localStorage.setItem(KEY+"-role",r.id); }catch(e){} render(); toast("Vue « "+r.nom+" » : "+r.desc); }}, r.nom));
+  document.querySelectorAll("#nav button").forEach(b => { b.setAttribute("aria-current", (UI.view===b.dataset.v || (UI.view==="detail" && b.dataset.v==="scen")) ? "page" : "false"); b.onclick = () => { UI.view = b.dataset.v; UI.scen = null; render(); }; });
+}
+function render(){ if(UI.open) setTimeout(drawContent); renderHeader(); const m = $("#main"); m.textContent = "";
+  if(UI.view==="home") renderHome(m); else if(UI.view==="scen") renderScenarios(m); else if(UI.view==="detail") renderDetail(m); else renderProcess(m);
+  window.scrollTo({top: UI.keepScroll ? window.scrollY : 0}); UI.keepScroll = false; }
+
+/* rail des 4 étapes, réutilisé partout */
+function rail(cs, onPick){
+  const r = el("div",{class:"rail"});
+  for(const w of WF){ const n = cs.filter(c=>c.wf===w.k).length, rep = w.k===1 ? cs.filter(c=>c.wf===1 && c.reprises).length : 0;
+    r.append(el("button",{class:"st",style:"--c:var("+w.c+")",onclick:()=>onPick && onPick(w.k),"aria-label":w.nom+" : "+n}, el("b",{text:n}), el("span",{text:w.nom}), el("em",{text: w.role ? (ROLES.find(x=>x.id===w.role).nom + (rep ? " · "+rep+" à reprendre" : "")) : "Publié, à suivre"}))); }
+  return r;
+}
+
+function taskCard(title, desc, items, renderItem){
+  const c = el("section",{class:"task"}, el("h3",null, el("span",{text:title}), el("span",{class:"n"+(items.length?"":" z"),text:items.length})), el("p",{text:desc}));
+  if(!items.length) c.append(el("div",{class:"empty",text:"Rien à faire ici pour l’instant."}));
+  else { const ul = el("ul",{class:"tlist"}); items.slice(0,60).forEach(it => ul.append(renderItem(it))); c.append(ul); if(items.length>60) c.append(el("p",{class:"note",style:"margin-top:6px",text:"60 premiers affichés sur "+items.length+"."})); }
+  return c;
+}
+function liLine(main, sub, ...acts){ return el("li",null, el("div",null, main, sub ? el("small",{text:sub}) : null), el("div",{class:"acts"}, ...acts)); }
+
+function renderHome(m){
+  const r = role();
+  m.append(el("h1",{text:"Bonjour "+r.qui}), el("p",{class:"lede",text:r.desc+" Voici ce qui vous attend, tous scénarios confondus."}));
+  const all = S.scenarios.flatMap(sc => allContents(sc));
+  if(UI.role==="cdp"){
+    m.append(el("div",{style:"display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px"}, el("button",{class:"btn accent",onclick:()=>wizard(),text:"Nouveau scénario"}), el("button",{class:"btn",onclick:()=>{UI.view="scen";render();},text:"Voir tous les scénarios"})));
+    m.append(el("h2",{text:"Où en est la production, tous scénarios"}), rail(all));
+    const blocked = S.scenarios.map(sc => ({sc, ph:phaseOf(sc)})).filter(x=>x.ph<3);
+    const late = S.scenarios.filter(sc => sc.echeance < addDays(today(),21) && phaseOf(sc)<4);
+    const t = el("div",{class:"tasks",style:"margin-top:18px"});
+    t.append(taskCard("Scénarios en attente d’une étape", "Phase de cadrage non terminée : la production ne peut pas démarrer.", blocked, x => liLine(x.sc.titre, STYPES[x.sc.type].phases[x.ph][0]+" · attendu : "+ROLES.find(r=>r.id===STYPES[x.sc.type].phases[x.ph][1]).nom, el("button",{class:"btn sm",onclick:()=>openScen(x.sc.id),text:"Ouvrir"}))));
+    t.append(taskCard("Contenus à définir", "Éléments validés avec mots-clés : choisissez les contenus à produire.", S.scenarios.filter(sc=>phaseOf(sc)===2), sc => liLine(sc.titre, sc.elements.filter(e=>e.valid==="Validé").length+" "+STYPES[sc.type].unite+"s prêts", el("button",{class:"btn sm primary",onclick:()=>defineContents(sc),text:"Définir"}))));
+    t.append(taskCard("Échéances proches", "Scénarios à moins de 3 semaines de l’échéance et non terminés.", late, sc => liLine(sc.titre, "Échéance "+frDate(sc.echeance), el("button",{class:"btn sm",onclick:()=>openScen(sc.id),text:"Ouvrir"}))));
+    m.append(t);
+  }
+  if(UI.role==="ecole"){
+    const toVal = S.scenarios.flatMap(sc => sc.elements.filter(e=>e.valid==="À valider").map(e=>({e,sc})));
+    const charte = S.scenarios.filter(sc => !sc.charte && phaseOf(sc)<4);
+    const t = el("div",{class:"tasks"});
+    t.append(taskCard("Intitulés et métiers à valider", "Validez, corrigez ou refusez chaque élément proposé.", toVal, x => liLine(x.e.intitule, x.sc.ecole+(x.e.propose ? " · proposé : "+x.e.propose : "")+(x.e.prio ? " · "+x.e.prio : ""),
+      el("button",{class:"btn sm ok",onclick:()=>{ validate(x.sc,x.e,"Validé"); },text:"Valider"}),
+      x.e.propose ? el("button",{class:"btn sm",onclick:()=>{ x.e.intitule = x.e.propose; validate(x.sc,x.e,"Validé"); },text:"Prendre le proposé"}) : null,
+      el("button",{class:"btn sm ko",onclick:()=>{ validate(x.sc,x.e,"Refusé"); },text:"Refuser"}))));
+    t.append(taskCard("Faits et charte à fournir", "Chiffres clés, preuves, ton : ils alimentent la génération IA.", charte, sc => liLine(sc.titre, "Rien de fourni pour l’instant", el("button",{class:"btn sm primary",onclick:()=>editCharte(sc),text:"Fournir"}))));
+    t.append(taskCard("Contenus publiés", "Pour information : vous pouvez faire vos retours.", all.filter(c=>c.wf===4), c => liLine(el("button",{class:"linkbtn",onclick:()=>openContent(c),text:c.titre}), scOf(c).ecole, c.url ? el("a",{href:c.url,target:"_blank",rel:"noopener",text:"Voir"}) : null)));
+    m.append(t);
+  }
+  if(UI.role==="seo"){
+    const kw = S.scenarios.filter(sc => phaseOf(sc)===1);
+    const t = el("div",{class:"tasks"});
+    t.append(taskCard("Mots-clés à importer", "Un mot-clé principal par élément validé, avec son volume.", kw, sc => liLine(sc.titre, sc.elements.filter(e=>e.valid==="Validé" && !e.kw).length+" éléments sans mot-clé", el("button",{class:"btn sm primary",onclick:()=>importKw(sc),text:"Importer"}))));
+    t.append(taskCard("Briefs SEO/GEO à rédiger", "Standard Pixalione : mot-clé, balisage, gap sémantique, maillage, modules GEO.", all.filter(c=>c.wf===0), c => liLine(el("button",{class:"linkbtn",onclick:()=>openContent(c),text:c.titre}), scOf(c).ecole+" · "+(c.kw||"mot-clé à définir"), el("button",{class:"btn sm primary",onclick:()=>advance(c,"Brief rédigé"),text:"Brief prêt"}))));
+    t.append(taskCard("Contrôles en attente", "Le contrôle est partagé avec le pôle contenu : longueurs, gap, liens.", all.filter(c=>c.wf===2), c => liLine(el("button",{class:"linkbtn",onclick:()=>openContent(c),text:c.titre}), scOf(c).ecole, el("button",{class:"btn sm ok",onclick:()=>advance(c,"Contrôle validé"),text:"OK"}), el("button",{class:"btn sm ko",onclick:()=>rework(c),text:"À reprendre"}))));
+    m.append(t);
+  }
+  if(UI.role==="cont"){
+    const t = el("div",{class:"tasks"});
+    t.append(taskCard("À générer ou rédiger", "Brief reçu. Draft & Goal pour les guides, fiches, FAQ et articles ; en interne pour les pages et optimisations.", all.filter(c=>c.wf===1), c => liLine(el("button",{class:"linkbtn",onclick:()=>openContent(c),text:c.titre}), CTYPES[c.type].prod+(c.reprises?" · à reprendre ("+c.reprises+")":""), el("button",{class:"btn sm primary",onclick:()=>advance(c, CTYPES[c.type].dg ? "Généré avec Draft & Goal" : "Rédigé en interne"),text:CTYPES[c.type].dg ? "Généré (D&G)" : "Rédigé"}))));
+    t.append(taskCard("À relire et contrôler", "Contrôle automatique puis relecture humaine.", all.filter(c=>c.wf===2), c => liLine(el("button",{class:"linkbtn",onclick:()=>openContent(c),text:c.titre}), scOf(c).ecole, el("button",{class:"btn sm ok",onclick:()=>advance(c,"Contrôle validé"),text:"OK"}), el("button",{class:"btn sm ko",onclick:()=>rework(c),text:"À reprendre"}))));
+    t.append(taskCard("À publier", "Mise en ligne dans le CMS et ajout des liens entrants.", all.filter(c=>c.wf===3), c => liLine(el("button",{class:"linkbtn",onclick:()=>openContent(c),text:c.titre}), scOf(c).ecole, el("button",{class:"btn sm primary",onclick:()=>publish(c),text:"Publier"}))));
+    m.append(t);
+  }
+  m.append(el("h2",{text:"Dernières actions"}));
+  const ul = el("ul",{class:"tlist",style:"max-height:none"});
+  S.journal.slice(0,8).forEach(j => ul.append(el("li",null, el("div",null, j.txt, el("small",{text:new Date(j.at).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})+" · "+(ROLES.find(r=>r.id===j.role)||{}).nom})), el("span"))));
+  m.append(ul);
+}
+
+function scCard(sc){
+  const cs = allContents(sc), ph = phaseOf(sc), tot = cs.length || 1, st = STYPES[sc.type];
+  const bar = el("div",{class:"bar"}); for(const w of WF){ const n = cs.filter(c=>c.wf===w.k).length; if(n) bar.append(el("i",{style:"width:"+(n/tot*100)+"%;background:var("+w.c+")",title:w.nom+" : "+n})); }
+  return el("button",{class:"scard",onclick:()=>openScen(sc.id)},
+    el("div",null, el("span",{class:"tag",text:st.nom}), " ", el("span",{class:"tag",text:sc.ecole}), el("h3",{style:"margin-top:6px",text:sc.titre}),
+      el("div",{class:"note",text:sc.elements.length+" "+st.unite+"s · "+cs.length+" contenus · échéance "+frDate(sc.echeance)})),
+    el("div",null, el("div",{class:"note",style:"margin-bottom:5px"}, "Phase : ", el("b",{style:"color:var(--ink)",text:(ph+1)+". "+st.phases[ph][0]})), cs.length ? bar : el("div",{class:"note",text:"Production pas encore lancée."})));
+}
+function renderScenarios(m){
+  m.append(el("div",{style:"display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"}, el("div",null, el("h1",{text:"Scénarios"}), el("p",{class:"lede",style:"margin:0",text:"Chaque scénario part d’un besoin d’école et déclenche des contenus et des étapes."})),
+    UI.role==="cdp" ? el("button",{class:"btn accent",onclick:()=>wizard(),text:"Nouveau scénario"}) : el("span",{class:"note",text:"Seul le chef de projet crée des scénarios."})));
+  const box = el("div",{class:"scards",style:"margin-top:18px"}); S.scenarios.forEach(sc => box.append(scCard(sc))); m.append(box);
+}
+function openScen(id){ UI.scen = id; UI.view = "detail"; UI.wf = null; UI.q = ""; render(); }
+
+function renderDetail(m){
+  const sc = S.scenarios.find(x=>x.id===UI.scen); if(!sc){ UI.view="scen"; return render(); }
+  const st = STYPES[sc.type], ph = phaseOf(sc), cs = allContents(sc);
+  m.append(el("button",{class:"back",onclick:()=>{UI.view="scen";render();},text:"‹ Tous les scénarios"}));
+  m.append(el("div",null, el("span",{class:"tag",text:st.nom}), " ", el("span",{class:"tag",text:sc.ecole})), el("h1",{style:"margin-top:6px",text:sc.titre}));
+  m.append(el("div",{class:"kv"}, el("span",null,"Échéance ",el("b",{text:frDate(sc.echeance)})), el("span",null,"Éléments ",el("b",{text:sc.elements.length})), el("span",null,"Validés ",el("b",{text:sc.elements.filter(e=>e.valid==="Validé").length})), el("span",null,"Contenus ",el("b",{text:cs.length})), el("span",null,"Types ",el("b",{text:sc.types.map(t=>CTYPES[t].nom).join(", ")}))));
+  // phases du scénario
+  const ol = el("ol",{class:"phases"});
+  st.phases.forEach((p,i) => ol.append(el("li",{class: i<ph ? "done" : (i===ph ? "now" : "")}, el("span",{class:"num",text:"Phase "+(i+1)}), el("b",{text:p[0]}), el("span",{class:"who2",text:ROLES.find(r=>r.id===p[1]).nom}))));
+  m.append(ol);
+  // action de la phase courante pour le rôle actif
+  const act = el("div",{style:"margin:14px 0 4px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"});
+  const need = st.phases[ph][1];
+  if(ph===0) act.append(el("span",{class:"note",text:sc.elements.filter(e=>e.valid==="À valider").length+" éléments attendent la validation de l’école."}), UI.role==="ecole" ? el("button",{class:"btn sm ok",onclick:()=>{ sc.elements.filter(e=>e.valid==="À valider").forEach(e=>e.valid="Validé"); log("Tous les éléments validés : "+sc.titre); save(); render(); },text:"Tout valider"}) : null);
+  if(ph===1) act.append(el("span",{class:"note",text:sc.elements.filter(e=>e.valid==="Validé" && !e.kw).length+" éléments validés sans mot-clé."}), UI.role==="seo" ? el("button",{class:"btn sm primary",onclick:()=>importKw(sc),text:"Importer les mots-clés"}) : null);
+  if(ph===2) act.append(el("span",{class:"note",text:"Mots-clés en place : définissez les contenus à produire."}), UI.role==="cdp" ? el("button",{class:"btn sm primary",onclick:()=>defineContents(sc),text:"Définir les contenus"}) : null);
+  if(ph>=3) act.append(el("span",{class:"note",text: ph===3 ? "Production en cours." : "Tous les contenus sont en ligne : suivi de performance dans le dashboard SEO."}));
+  if(need!==UI.role && ph<3) act.append(el("span",{class:"note",text:"Étape attendue : "+ROLES.find(r=>r.id===need).nom+". Changez de rôle en haut pour la faire."}));
+  act.append(el("button",{class:"btn sm",style:"margin-left:auto",onclick:()=>editCharte(sc),disabled:UI.role!=="ecole"&&UI.role!=="cdp",text:sc.charte ? "Faits et charte ✓" : "Faits et charte"}));
+  m.append(act);
+  if(cs.length){ m.append(el("h2",{text:"Production"}), rail(cs, k => { UI.wf = UI.wf===k ? null : k; UI.keepScroll = true; render(); })); }
+  // éléments
+  m.append(el("h2",{text: cs.length ? "Contenus" : (st.unite.charAt(0).toUpperCase()+st.unite.slice(1)+"s")}));
+  const f = el("div",{class:"filters"});
+  const q = el("input",{type:"search",placeholder:"Rechercher…","aria-label":"Rechercher"}); q.value = UI.q; q.addEventListener("input",()=>{ UI.q = q.value; UI.keepScroll = true; drawTable(); });
+  f.append(q); if(UI.wf!=null) f.append(el("button",{class:"btn sm",onclick:()=>{UI.wf=null;UI.keepScroll=true;render();},text:"Étape : "+WF[UI.wf].nom+" ×"}));
+  const count = el("span",{class:"count"}); f.append(count); m.append(f);
+  const wrap = el("div",{class:"scroll"}); m.append(wrap);
+  function drawTable(){
+    wrap.textContent = ""; const qq = UI.q.trim().toLowerCase();
+    if(cs.length){
+      let rows = cs.filter(c => (UI.wf==null || c.wf===UI.wf) && (!qq || (c.titre+" "+c.kw).toLowerCase().includes(qq)));
+      count.textContent = rows.length+" contenus";
+      const t = el("table"), tb = el("tbody");
+      t.append(el("thead",null, el("tr",null, el("th",{text:"Contenu"}), el("th",{text:"Production"}), el("th",{text:"Mot-clé"}), el("th",{text:"Étape"}), el("th",{text:"Action"}))));
+      rows.forEach(c => { const w = WF[c.wf];
+        tb.append(el("tr",{class:"rowlink",onclick:e=>{ if(e.target.closest("button,a")) return; openContent(c); }}, el("td",null, el("button",{class:"linkbtn",onclick:()=>openContent(c),text:c.titre}), elOf(c).prio ? el("span",{class:"note",text:" · "+elOf(c).prio}) : null),
+          el("td",null, el("span",{class:"tag "+(CTYPES[c.type].dg?"dg":"int"),text:CTYPES[c.type].prod})),
+          el("td",null, c.kw||"—", elOf(c).vol ? el("span",{class:"note",text:" ("+fmt(elOf(c).vol)+")"}) : null),
+          el("td",null, el("span",{class:"pill",style:"--c:var("+w.c+")",text:w.nom+(c.reprises && c.wf===1 ? " (à reprendre)" : "")})),
+          el("td",null, actionFor(c)))); });
+      t.append(tb); wrap.append(t);
+    } else {
+      let rows = sc.elements.filter(e => !qq || (e.intitule+" "+(e.kw||"")).toLowerCase().includes(qq));
+      count.textContent = rows.length+" "+st.unite+"s";
+      const t = el("table"), tb = el("tbody");
+      t.append(el("thead",null, el("tr",null, el("th",{text:"Intitulé"}), el("th",{text:sc.type==="metiers"?"Programme":"Niveau"}), el("th",{text:"Validation"}), el("th",{text:"Mot-clé principal"}), el("th",{text:"Action"}))));
+      rows.forEach(e => tb.append(el("tr",null, el("td",null, e.intitule, e.propose && e.propose!==e.intitule ? el("div",{class:"note",text:"Proposé : "+e.propose}) : null),
+        el("td",{text:e.programme||e.niveau||"—"}),
+        el("td",null, el("span",{class:"pill",style:"--c:var("+(e.valid==="Validé"?"--ok":(e.valid==="Refusé"?"--ko":"--warn"))+")",text:e.valid})),
+        el("td",null, e.kw||"—", e.vol ? el("span",{class:"note",text:" ("+fmt(e.vol)+")"}) : null),
+        el("td",null, UI.role==="ecole" && e.valid==="À valider" ? el("span",{class:"acts",style:"display:flex;gap:4px"}, el("button",{class:"btn sm ok",onclick:()=>validate(sc,e,"Validé"),text:"Valider"}), el("button",{class:"btn sm ko",onclick:()=>validate(sc,e,"Refusé"),text:"Refuser"})) : el("span",{class:"note",text:"—"})))));
+      t.append(tb); wrap.append(t);
+    }
+  }
+  drawTable();
+}
+function actionFor(c){
+  const w = WF[c.wf]; if(!w.role) return c.url ? el("a",{href:c.url,target:"_blank",rel:"noopener",text:"Voir la page"}) : el("span",{class:"note",text:"En ligne"});
+  if(c.wf===2 && (UI.role==="cont"||UI.role==="seo")) return el("span",{style:"display:flex;gap:4px"}, el("button",{class:"btn sm ok",onclick:()=>advance(c,"Contrôle validé"),text:"OK"}), el("button",{class:"btn sm ko",onclick:()=>rework(c),text:"À reprendre"}));
+  if(UI.role!==w.role) return el("span",{class:"note",text:"Attendu : "+ROLES.find(r=>r.id===w.role).nom});
+  if(c.wf===0) return el("button",{class:"btn sm primary",onclick:()=>advance(c,"Brief rédigé"),text:"Brief prêt"});
+  if(c.wf===1) return el("button",{class:"btn sm primary",onclick:()=>advance(c, CTYPES[c.type].dg ? "Généré avec Draft & Goal" : "Rédigé en interne"),text:CTYPES[c.type].dg ? "Généré (D&G)" : "Rédigé"});
+  if(c.wf===3) return el("button",{class:"btn sm primary",onclick:()=>publish(c),text:"Publier"});
+  return el("span");
+}
+
+/* ---------- actions ---------- */
+function validate(sc, e, v){ e.valid = v; log((v==="Validé"?"Validé":"Refusé")+" : "+e.intitule+" ("+sc.ecole+")"); save(); UI.keepScroll = true; render(); toast(e.intitule+" : "+v.toLowerCase()); }
+function hist(c, txt){ (c.hist = c.hist || []).unshift({at:new Date().toISOString(), role:UI.role, txt}); }
+function advance(c, txt){ c.wf = Math.min(4, c.wf+1); hist(c, txt); log(txt+" : "+c.titre); save(); UI.keepScroll = true; render(); toast(txt+". Étape suivante : "+WF[c.wf].nom+"."); }
+function rework(c, motif){ if(motif===undefined){ motif = prompt("Motif de la reprise (transmis au pôle contenu) :", ""); if(motif===null) return; } c.wf = 1; c.reprises = (c.reprises||0)+1; hist(c, "À reprendre"+(motif ? " : "+motif : "")); log("À reprendre : "+c.titre); save(); UI.keepScroll = true; render(); toast("Renvoyé en génération (reprise n°"+c.reprises+")."); }
+function publish(c){ const u = prompt("URL de la page publiée (après ajout des liens entrants) :", c.url || "https://"); if(u===null) return; c.url = u.trim(); c.wf = 4; hist(c, "Publié : "+c.url); log("Publié : "+c.titre); save(); UI.keepScroll = true; render(); toast("Publié. Le suivi de performance démarre."); }
+
+/* ---------- fiche contenu ---------- */
+const BLOCS = ["Mot-clé","Balisage","Gap sémantique","Maillage interne","Modules GEO"];
+const lines = s => (s||"").split(/\n/).map(x=>x.trim()).filter(Boolean);
+const terms = s => (s||"").split(/\n|,|;/).map(x=>x.trim()).filter(Boolean);
+const words = s => (s||"").trim().split(/\s+/).filter(Boolean).length;
+const norm = s => (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+const gapTarget = n => { n = +n||0; return n && n < 800 ? 40 : (n > 1500 ? 60 : 50); };
+function emptyBrief(c){ return {kw:c.kw||"", kw2:"", title:"", meta:"", h1:"", plan:"", longueur:"", gap:"", liens:"", geoResume:true, geoQA:true}; }
+function briefChecks(b){
+  const k2 = terms(b.kw2).length, tl = (b.title||"").length, ml = (b.meta||"").length, L = lines(b.liens).filter(l=>l.split(";").length>=3);
+  return [!!(b.kw||"").trim() && k2>=3 && k2<=5, tl>=50 && tl<=60 && ml>=140 && ml<=155 && !!(b.h1||"").trim() && lines(b.plan).some(p=>/^h2/i.test(p)),
+    terms(b.gap).length >= gapTarget(b.longueur), L.length>=4 && L.length<=7, true];
+}
+function qcRun(c){
+  const b = c.brief || emptyBrief(c), T = c.texte || "", ls = lines(T), R = [];
+  const add = (st, l, d) => R.push({st, l, d});
+  const heads = ls.filter(x=>/^h[1-3]\s*:/i.test(x)).map(x=>({lvl:+x[1], t:x.replace(/^h[1-3]\s*:\s*/i,"")}));
+  const paras = ls.filter(x=>!/^h[1-3]\s*:/i.test(x)), all = norm(T), n = words(paras.join(" "));
+  const h1 = heads.find(h=>h.lvl===1), kw = b.kw || c.kw;
+  add(h1 && norm(h1.t).includes(norm(kw)) ? "ok" : "ko", "Mot-clé principal dans le H1", h1 ? h1.t : "Aucun H1 (préfixer « H1 : »)");
+  add(norm(paras.join(" ").split(/\s+/).slice(0,100).join(" ")).includes(norm(kw)) ? "ok" : "warn", "Mot-clé dans les 100 premiers mots", "");
+  const tg = +b.longueur || 0; add(!tg ? "warn" : (n>=tg*0.8 && n<=tg*1.3 ? "ok" : "warn"), "Longueur : "+n+" mots", tg ? "Cible du brief : "+tg : "Pas de cible");
+  const g = terms(b.gap), miss = g.filter(x=>!all.includes(norm(x))), pct = g.length ? Math.round((g.length-miss.length)/g.length*100) : 0;
+  add(!g.length ? "warn" : (pct>=80 ? "ok" : (pct>=60 ? "warn" : "ko")), "Gap sémantique couvert à "+pct+" %", miss.length ? "Absents : "+miss.slice(0,12).join(", ")+(miss.length>12?"…":"") : "");
+  const L = lines(b.liens).map(l=>l.split(";")[0].trim()).filter(Boolean), Lmiss = L.filter(u=>!T.includes(u));
+  add(!L.length ? "warn" : (Lmiss.length ? "ko" : "ok"), "Liens imposés : "+(L.length-Lmiss.length)+"/"+L.length, Lmiss.length ? "Manquants : "+Lmiss.join(" · ") : "");
+  if(b.geoResume){ const w = words(paras[0]||""); add(w>=70 && w<=130 ? "ok" : "warn", "Résumé sous le H1 : "+w+" mots", "Attendu environ 100 mots"); }
+  if(b.geoQA){ const q = ls.filter(x=>/\?\s*$/.test(x)).length; add(q>=4 && q<=8 ? "ok" : "warn", "Q&A : "+q+" question(s)", "Attendu 4 à 8"); }
+  const long = heads.filter(h=>h.lvl>=2 && h.t.split(/\s+/).length>7); add(long.length ? "warn" : "ok", "Titres de 7 mots maximum", long.length ? long.length+" trop long(s)" : "");
+  return R;
+}
+function openContent(c){ UI.open = c; drawContent(); $("#drawer").classList.add("on"); $("#dscrim").classList.add("on"); }
+function closeContent(){ UI.open = null; $("#drawer").classList.remove("on"); $("#dscrim").classList.remove("on"); }
+$("#dscrim").addEventListener("click", closeContent);
+function drawContent(){
+  const c = UI.open; if(!c) return; const sc = scOf(c), e = elOf(c), w = WF[c.wf], ct = CTYPES[c.type];
+  const dh = $("#dh"); dh.textContent = "";
+  dh.append(el("button",{class:"btn sm",style:"float:right",onclick:closeContent,text:"Fermer"}),
+    el("div",null, el("span",{class:"tag "+(ct.dg?"dg":"int"),text:ct.prod}), " ", el("span",{class:"tag",text:sc.ecole}), c.reprises ? el("span",{class:"tag",style:"margin-left:4px",text:c.reprises+" reprise"+(c.reprises>1?"s":"")}) : null),
+    el("h2",{id:"d-title",text:c.titre}), el("div",{class:"note",text:sc.titre+(c.kw ? " · mot-clé : "+c.kw : "")}));
+  const wfs = el("div",{class:"wfs"}); WF.forEach(s => wfs.append(el("span",{class:s.k===c.wf?"now":(s.k<c.wf?"done":""),style:"--c:var("+s.c+")",text:s.nom}))); dh.append(wfs);
+  const db = $("#db"); db.textContent = "";
+  // 1. Brief
+  const b = Object.assign(emptyBrief(c), c.brief||{}), canB = UI.role==="seo" && c.wf===0, ch = briefChecks(b), sc5 = ch.filter(Boolean).length;
+  const s1 = el("section",{class:"sec"+(c.wf===0?" active":"")}, el("header",null, el("b",{text:"1. Brief SEO/GEO"}), el("span",{class:"chk "+(sc5===5?"ok":"ko"),text:sc5+"/5 blocs conformes"})));
+  if(!canB) s1.append(el("p",{class:"ro",text: c.wf===0 ? "À rédiger par le SEO Pixalione." : "Brief validé. Lecture seule."}));
+  const F = {}, fld = (k, label, ph, rows) => { const n = rows ? el("textarea",{rows,placeholder:ph||"",disabled:!canB}) : el("input",{placeholder:ph||"",disabled:!canB}); n.value = b[k]||""; n.addEventListener("input",()=>{ b[k] = n.value; upd(); }); F[k] = n; return el("label",{class:"full"}, label, n); };
+  const ctr = (k, fn) => { const d = el("div",{class:"ctr"}); d.dataset.k = k; d._fn = fn; return d; };
+  const f1 = el("div",{class:"form"},
+    fld("kw","Mot-clé principal (une intention)"), fld("kw2","Mots-clés secondaires (3 à 5, séparés par des virgules)"), ctr("kw2", () => { const n = terms(b.kw2).length; return [n+" secondaires · attendu 3 à 5", n>=3&&n<=5]; }),
+    fld("title","Title","50 à 60 caractères"), ctr("title", () => [(b.title||"").length+" caractères · attendu 50 à 60", (b.title||"").length>=50 && (b.title||"").length<=60]),
+    fld("meta","Meta description","140 à 155 caractères",2), ctr("meta", () => [(b.meta||"").length+" caractères · attendu 140 à 155", (b.meta||"").length>=140 && (b.meta||"").length<=155]),
+    fld("h1","H1"), fld("plan","Plan imposé (une ligne par titre : « H2 : … »)","",4),
+    fld("longueur","Longueur cible (mots)","1200"), fld("gap","Gap sémantique (termes séparés par des virgules)","",3), ctr("gap", () => { const n = terms(b.gap).length, tg = gapTarget(b.longueur); return [n+" termes · attendu "+tg+" minimum", n>=tg]; }),
+    fld("liens","Liens imposés (une ligne : URL ; ancre ; emplacement), 4 à 7","",4), ctr("liens", () => { const n = lines(b.liens).filter(l=>l.split(";").length>=3).length; return [n+" liens · attendu 4 à 7", n>=4&&n<=7]; }));
+  const geo = el("div",{class:"cbs",style:"margin-top:8px"}); for(const [k,l] of [["geoResume","Résumé d’environ 100 mots sous le H1"],["geoQA","Q&A de 4 à 8 questions (FAQPage)"]]){ const cb = el("input",{type:"checkbox",disabled:!canB}); cb.checked = b[k]!==false; cb.addEventListener("change",()=>{ b[k] = cb.checked; }); geo.append(el("label",null, cb, l)); }
+  s1.append(f1, el("div",{class:"note",style:"margin-top:8px",text:"Modules GEO, selon le template :"}), geo);
+  function upd(){ f1.querySelectorAll(".ctr").forEach(d => { const [tx, ok] = d._fn(); d.textContent = tx; d.className = "ctr "+(ok?"ok":"ko"); }); const s = briefChecks(b).filter(Boolean).length; s1.querySelector(".chk").textContent = s+"/5 blocs conformes"; s1.querySelector(".chk").className = "chk "+(s===5?"ok":"ko"); }
+  upd();
+  if(canB) s1.append(el("div",{class:"mfoot",style:"justify-content:flex-start"}, el("button",{class:"btn",onclick:()=>{ c.brief = b; c.kw = b.kw || c.kw; save(); toast("Brief enregistré."); },text:"Enregistrer"}),
+    el("button",{class:"btn primary",onclick:()=>{ const s = briefChecks(b).filter(Boolean).length; if(s<5 && !confirm("Le brief n’est conforme que sur "+s+" blocs sur 5. L’envoyer quand même en génération ?")) return; c.brief = b; c.kw = b.kw || c.kw; advance(c,"Brief rédigé"); drawContent(); },text:"Brief prêt : envoyer en génération"})));
+  db.append(s1);
+  // Faits et charte
+  db.append(el("section",{class:"sec"}, el("header",null, el("b",{text:"Faits et charte de l’école"}), el("span",{class:"chk "+(sc.charte?"ok":"ko"),text:sc.charte?"Fournis":"Manquants"})), el("p",{class:"ro",style:"margin:0;white-space:pre-wrap",text:sc.charte || "L’école n’a encore rien fourni : la génération IA manquera de preuves et de chiffres propres à l’école."})));
+  // 2. Génération
+  const canG = UI.role==="cont" && c.wf===1;
+  const s2 = el("section",{class:"sec"+(c.wf===1?" active":"")}, el("header",null, el("b",{text:"2. Génération"}), el("span",{class:"tag "+(ct.dg?"dg":"int"),text:ct.prod})));
+  if(c.wf<1) s2.append(el("p",{class:"ro",text:"En attente du brief."}));
+  else {
+    if(c.reprises && c.wf===1){ const last = (c.hist||[]).find(h=>/^À reprendre/.test(h.txt)); if(last) s2.append(el("p",{class:"ro",style:"color:var(--warn)",text:"Reprise demandée : "+last.txt.replace(/^À reprendre\s*:?\s*/,"")})); }
+    const ta = el("textarea",{rows:9,disabled:!canG,placeholder:ct.dg ? "Collez ici le texte généré par Draft & Goal, avec les titres préfixés « H1 : », « H2 : »." : "Collez ici le texte rédigé en interne."}); ta.value = c.texte||"";
+    const src = el("select",{disabled:!canG}); ["Draft & Goal","Rédaction interne","Rédacteur freelance"].forEach(o=>src.append(el("option",{value:o,text:o}))); src.value = c.source || (ct.dg ? "Draft & Goal" : "Rédaction interne");
+    s2.append(el("div",{class:"form"}, el("label",null,"Source", src), el("label",{class:"full"},"Texte", ta)));
+    if(canG) s2.append(el("div",{class:"mfoot",style:"justify-content:flex-start"},
+      el("button",{class:"btn",onclick:()=>copyBrief(c),text:"Copier le brief pour Draft & Goal"}),
+      el("button",{class:"btn primary",onclick:()=>{ if(!ta.value.trim()){ toast("Collez d’abord le texte."); return; } c.texte = ta.value; c.source = src.value; advance(c, src.value==="Draft & Goal" ? "Généré avec Draft & Goal" : "Rédigé ("+src.value+")"); drawContent(); },text:"Texte reçu : passer au contrôle"})));
+  }
+  db.append(s2);
+  // 3. Contrôle
+  const canC = (UI.role==="cont"||UI.role==="seo") && c.wf===2;
+  const s3 = el("section",{class:"sec"+(c.wf===2?" active":"")}, el("header",null, el("b",{text:"3. Contrôle"}), el("span",{class:"note",text:"automatique + relecture"})));
+  if(c.wf<2) s3.append(el("p",{class:"ro",text:"En attente du texte."}));
+  else {
+    const R = qcRun(c), ok = R.filter(r=>r.st==="ok").length;
+    s3.querySelector("header").append(el("span",{class:"chk "+(R.some(r=>r.st==="ko")?"ko":"ok"),text:ok+"/"+R.length+" points conformes"}));
+    const ul = el("ul",{class:"qc"}); R.forEach(r => ul.append(el("li",{class:r.st}, el("i",{text:r.st==="ok"?"✓":(r.st==="warn"?"!":"✕")}), el("div",null, r.l, r.d ? el("small",{text:r.d}) : null)))); s3.append(ul);
+    const rel = el("div",{class:"cbs",style:"margin-top:10px"}); c.relecture = c.relecture || {};
+    for(const [k,l] of [["ton","Ton et charte de l’école respectés"],["faits","Faits et chiffres vérifiés"],["ia","Testé avec une autre IA"]]){ const cb = el("input",{type:"checkbox",disabled:!canC}); cb.checked = !!c.relecture[k]; cb.addEventListener("change",()=>{ c.relecture[k] = cb.checked; save(); }); rel.append(el("label",null, cb, l)); }
+    s3.append(el("div",{class:"note",style:"margin-top:10px",text:"Relecture humaine :"}), rel);
+    if(canC) s3.append(el("div",{class:"mfoot",style:"justify-content:flex-start"},
+      el("button",{class:"btn ko",onclick:()=>{ const m = prompt("Motif de la reprise :", R.filter(r=>r.st==="ko").map(r=>r.l).join(" ; ")); if(m===null) return; rework(c, m); drawContent(); },text:"À reprendre"}),
+      el("button",{class:"btn ok",onclick:()=>{ advance(c,"Contrôle validé ("+ok+"/"+R.length+")"); drawContent(); },text:"Contrôle OK : à publier"})));
+  }
+  db.append(s3);
+  // 4. Publication
+  const canP = UI.role==="cont" && c.wf===3;
+  const s4 = el("section",{class:"sec"+(c.wf===3?" active":"")}, el("header",null, el("b",{text:"4. Publication"}), el("span",{class:"note",text:"CMS + liens entrants"})));
+  if(c.wf<3) s4.append(el("p",{class:"ro",text:"En attente du contrôle."}));
+  else {
+    const u = el("input",{type:"url",disabled:!canP,placeholder:"https://…"}); u.value = c.url||"";
+    const li = el("textarea",{rows:3,disabled:!canP,placeholder:"Pages existantes qui pointent vers ce contenu (une URL par ligne)"}); li.value = c.entrants||"";
+    s4.append(el("div",{class:"form"}, el("label",{class:"full"},"URL publiée", u), el("label",{class:"full"},"Liens entrants ajoutés", li)));
+    if(canP) s4.append(el("div",{class:"mfoot",style:"justify-content:flex-start"}, el("button",{class:"btn accent",onclick:()=>{ if(!u.value.trim()){ toast("Indiquez l’URL publiée."); return; } c.url = u.value.trim(); c.entrants = li.value; c.wf = 4; hist(c,"Publié : "+c.url+(lines(li.value).length ? " ("+lines(li.value).length+" liens entrants)" : "")); log("Publié : "+c.titre); save(); render(); drawContent(); toast("Publié : le suivi de performance démarre."); },text:"Publier"})));
+    if(c.wf===4) s4.append(el("p",{class:"note",style:"margin-top:8px"}, "En ligne : ", c.url ? el("a",{href:c.url,target:"_blank",rel:"noopener",text:c.url}) : "—", ". Le suivi avant / après se fera dans l’onglet Performance du dashboard SEO."));
+  }
+  db.append(s4);
+  // Historique
+  const h = el("section",{class:"sec"}, el("header",null, el("b",{text:"Historique"})));
+  const hl = el("ul",{class:"hist"}); (c.hist||[]).forEach(x => hl.append(el("li",null, el("time",{text:new Date(x.at).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})+" · "+((ROLES.find(r=>r.id===x.role)||{}).nom||"")}), x.txt)));
+  if(!(c.hist||[]).length) hl.append(el("li",{class:"note",text:"Aucune action pour l’instant."}));
+  h.append(hl); db.append(h);
+}
+async function copyBrief(c){
+  const b = Object.assign(emptyBrief(c), c.brief||{}), sc = scOf(c);
+  const txt = ["BRIEF SEO/GEO – "+c.titre, "École : "+sc.ecole, "", "Mot-clé principal : "+b.kw, "Secondaires : "+b.kw2, "Title : "+b.title, "Meta description : "+b.meta, "H1 : "+b.h1, "Plan imposé :", b.plan, "Longueur cible : "+b.longueur+" mots", "Gap sémantique : "+b.gap, "Liens imposés (aucun lien inventé) :", b.liens,
+    "Modules GEO : "+[b.geoResume?"résumé d’environ 100 mots sous le H1":"", b.geoQA?"Q&A de 4 à 8 questions balisée FAQPage":""].filter(Boolean).join(" ; "), "", "Faits et charte de l’école :", sc.charte || "(non fournis)"].join("\n");
+  try{ await navigator.clipboard.writeText(txt); toast("Brief copié : collez-le dans Draft & Goal."); }
+  catch(e){ const ta = el("textarea",{style:"position:fixed;left:-9999px"}); ta.value = txt; document.body.append(ta); ta.select(); try{ document.execCommand("copy"); toast("Brief copié."); }catch(_){ toast("Copie impossible dans ce navigateur."); } ta.remove(); }
+}
+
+/* ---------- modales ---------- */
+function openModal(build){ const md = $("#modal"); md.textContent = ""; build(md); $("#scrim").classList.add("on"); setTimeout(()=>{ const f = md.querySelector("input,select,textarea,button.type"); if(f) f.focus(); },30); }
+function closeModal(){ $("#scrim").classList.remove("on"); }
+$("#scrim").addEventListener("click", e => { if(e.target.id==="scrim") closeModal(); });
+document.addEventListener("keydown", e => { if(e.key==="Escape"){ closeModal(); closeContent(); } });
+
+function editCharte(sc){
+  openModal(md => {
+    const ta = el("textarea",{rows:8,placeholder:"Chiffres clés (avec sources), accréditations, débouchés, témoignages, ton à respecter, termes interdits…"}); ta.value = sc.charte||"";
+    md.append(el("h2",{text:"Faits et charte : "+sc.ecole}), el("p",{class:"note",text:"Fournis par l’école, ils sont transmis à l’outil de génération avec chaque brief."}), el("div",{class:"form",style:"margin-top:12px"}, el("label",{class:"full"},"Faits et charte", ta)),
+      el("div",{class:"mfoot"}, el("button",{class:"btn",onclick:closeModal,text:"Annuler"}), el("button",{class:"btn primary",onclick:()=>{ sc.charte = ta.value.trim(); log("Faits et charte mis à jour : "+sc.titre); save(); closeModal(); render(); toast("Faits et charte enregistrés."); },text:"Enregistrer"})));
+  });
+}
+function importKw(sc){
+  const els = sc.elements.filter(e=>e.valid==="Validé");
+  openModal(md => {
+    const ta = el("textarea",{rows:10}); ta.value = els.map(e => e.intitule.trim()+" ; "+(e.kw||"")+" ; "+(e.vol||"")).join("\n");
+    md.append(el("h2",{text:"Importer les mots-clés"}), el("p",{class:"note",text:"Une ligne par élément : intitulé ; mot-clé principal ; volume mensuel. Vous pouvez coller l’export de l’étude de mots-clés."}),
+      el("div",{class:"form",style:"margin-top:12px"}, el("label",{class:"full"},"Mots-clés ("+els.length+" éléments validés)", ta)),
+      el("div",{class:"mfoot"},
+        el("button",{class:"btn",onclick:()=>{ ta.value = els.map(e => e.intitule.trim()+" ; "+(e.kw || e.intitule.toLowerCase().replace(/&/g,"et").replace(/[()]/g,"").replace(/\s+/g," ").trim())+" ; "+(e.vol || 100+Math.round(Math.random()*1900))).join("\n"); },text:"Exemple de remplissage (démo)"}),
+        el("button",{class:"btn",onclick:closeModal,text:"Annuler"}),
+        el("button",{class:"btn primary",onclick:()=>{
+          let n = 0; const used = new Set(); for(const line of ta.value.split(/\n/)){ const [t,k,v] = line.split(";").map(x=>(x||"").trim()); const e = els.find(x=>!used.has(x) && x.intitule.trim()===t); if(e && k){ used.add(e); e.kw = k; e.vol = parseInt(v)||null; n++; } }
+          log(n+" mots-clés importés : "+sc.titre); save(); closeModal(); render(); toast(n+" mots-clés importés."); },text:"Importer"})));
+  });
+}
+function defineContents(sc){
+  const st = STYPES[sc.type], els = sc.elements.filter(e=>e.valid==="Validé" && e.kw);
+  openModal(md => {
+    const opts = sc.type==="optim" ? ["optim"] : ["page","guide","fiche","faq","article"];
+    const cbs = el("div",{class:"cbs"});
+    for(const t of opts){ const cb = el("input",{type:"checkbox",value:t}); cb.checked = sc.types.includes(t); cbs.append(el("label",null, cb, CTYPES[t].nom, el("span",{class:"note",text:" ("+CTYPES[t].prod+")"}))); }
+    const total = el("p",{class:"note"});
+    const upd = () => { const n = [...cbs.querySelectorAll("input:checked")].length; total.textContent = els.length+" "+st.unite+"s × "+n+" type"+(n>1?"s":"")+" = "+(els.length*n)+" contenus à produire."; };
+    cbs.addEventListener("change", upd); upd();
+    md.append(el("h2",{text:"Contenus à produire"}), el("p",{class:"note",text:"Pour chaque "+st.unite+" validé, quels contenus créer ? Chacun suivra le processus brief, génération, contrôle, publication."}),
+      el("div",{style:"margin:14px 0"}, cbs), total,
+      el("div",{class:"mfoot"}, el("button",{class:"btn",onclick:closeModal,text:"Annuler"}), el("button",{class:"btn accent",onclick:()=>{
+        const types = [...cbs.querySelectorAll("input:checked")].map(x=>x.value); if(!types.length){ toast("Choisissez au moins un type de contenu."); return; }
+        sc.types = types; els.forEach(e => { if(!e.contenus.length) e.contenus = mkContents(sc, e, types); });
+        log(allContents(sc).length+" contenus lancés en production : "+sc.titre); save(); closeModal(); UI.wf = null; render(); toast("Production lancée : les briefs arrivent chez le SEO."); },text:"Lancer la production"})));
+  });
+}
+function wizard(){
+  const W = {step:0, type:null, ecole:"INSEEC", titre:"", echeance:addDays(today(),60), source:"liste", picks:new Set(), coller:""};
+  const draw = md => {
+    md.textContent = "";
+    md.append(el("h2",{text:"Nouveau scénario"}), el("p",{class:"note",text:"Décrivez le besoin de l’école : le dashboard prépare les étapes et les contenus."}));
+    const steps = ["Type","École et échéance","Éléments","Récapitulatif"];
+    md.append(el("div",{class:"steps"}, ...steps.map((s,i)=>el("span",{class:i===W.step?"on":"",text:(i+1)+". "+s}))));
+    const foot = el("div",{class:"mfoot"});
+    if(W.step===0){
+      const g = el("div",{class:"types"});
+      for(const [k,t] of Object.entries(STYPES)) g.append(el("button",{class:"type","aria-pressed":W.type===k?"true":"false",onclick:()=>{ W.type = k; draw(md); }}, el("b",{text:t.nom}), el("span",{text:t.desc})));
+      md.append(g);
+      foot.append(el("button",{class:"btn",onclick:closeModal,text:"Annuler"}), el("button",{class:"btn primary",disabled:!W.type,onclick:()=>{ W.step=1; draw(md); },text:"Suivant"}));
+    }
+    if(W.step===1){
+      const se = el("select"); ECOLES.forEach(e=>se.append(el("option",{value:e,text:e}))); se.value = W.ecole;
+      const ti = el("input",{placeholder:"Ex. INSEEC – Nouveaux programmes 2026-2027"}); ti.value = W.titre || (W.ecole+" – "+STYPES[W.type].nom);
+      se.addEventListener("change",()=>{ W.ecole = se.value; if(!W.titreTouche){ ti.value = W.ecole+" – "+STYPES[W.type].nom; } });
+      ti.addEventListener("input",()=>{ W.titreTouche = true; });
+      const ec = el("input",{type:"date"}); ec.value = W.echeance;
+      md.append(el("div",{class:"form"}, el("label",null,"École", se), el("label",null,"Échéance", ec), el("label",{class:"full"},"Nom du scénario", ti)));
+      foot.append(el("button",{class:"btn",onclick:()=>{ W.step=0; draw(md); },text:"Retour"}), el("button",{class:"btn primary",onclick:()=>{ W.ecole = se.value; W.titre = ti.value.trim() || (W.ecole+" – "+STYPES[W.type].nom); W.echeance = ec.value; W.step=2; W.picks = new Set(); draw(md); },text:"Suivant"}));
+    }
+    if(W.step===2){
+      const isProg = W.type==="programmes", isMet = W.type==="metiers";
+      const src = isProg ? SRC.programmes.filter(p => p[0].toLowerCase().startsWith(W.ecole.toLowerCase())) : (isMet && W.ecole==="IUM" ? SRC.metiers : []);
+      if(src.length && !W.picks.size && W.source==="liste") src.forEach((_,i)=>W.picks.add(i));
+      if(src.length){
+        md.append(el("p",{class:"note",text: isProg ? "Programmes trouvés dans « Nouveaux programmes Omnes 2026-2027 » pour "+W.ecole+" :" : "Métiers trouvés dans « IUM – guides métiers à valider » :"}));
+        const pk = el("div",{class:"pick"});
+        src.forEach((p,i) => { const cb = el("input",{type:"checkbox"}); cb.checked = W.picks.has(i); cb.addEventListener("change",()=>{ cb.checked ? W.picks.add(i) : W.picks.delete(i); });
+          pk.append(el("label",null, cb, el("span",null, isProg ? p[3] : p[2], el("small",{text: isProg ? " · "+p[1]+(p[4]?" · proposé : "+p[4]:"") : " · "+p[1]+" · "+p[3]})))); });
+        md.append(pk);
+      }
+      const ta = el("textarea",{rows:5,placeholder:"Un élément par ligne (intitulé de programme, métier, URL de page ou sujet)"}); ta.value = W.coller;
+      ta.addEventListener("input",()=>{ W.coller = ta.value; });
+      md.append(el("div",{class:"form",style:"margin-top:12px"}, el("label",{class:"full"}, src.length ? "Ajouter d’autres éléments (facultatif)" : "Éléments du scénario", ta)));
+      W._src = src;
+      foot.append(el("button",{class:"btn",onclick:()=>{ W.step=1; draw(md); },text:"Retour"}), el("button",{class:"btn primary",onclick:()=>{ const n = W.picks.size + W.coller.split(/\n/).filter(x=>x.trim()).length; if(!n){ toast("Ajoutez au moins un élément."); return; } W.step=3; draw(md); },text:"Suivant"}));
+    }
+    if(W.step===3){
+      const n = W.picks.size + W.coller.split(/\n/).filter(x=>x.trim()).length, st = STYPES[W.type];
+      md.append(el("p",null, el("b",{text:W.titre})), el("p",{class:"note",text:n+" "+st.unite+"s · "+W.ecole+" · échéance "+frDate(W.echeance)}));
+      md.append(el("p",{style:"margin:14px 0 6px;font-weight:600",text:"Ce scénario va déclencher :"}));
+      const ol = el("ol",{class:"phases"}); st.phases.forEach((p,i)=>ol.append(el("li",null, el("span",{class:"num",text:"Phase "+(i+1)}), el("b",{text:p[0]}), el("span",{class:"who2",text:ROLES.find(r=>r.id===p[1]).nom})))); md.append(ol);
+      md.append(el("p",{class:"note",style:"margin-top:10px",text:"Contenus proposés par défaut : "+st.defaut.map(t=>CTYPES[t].nom).join(", ")+". Modifiables à la phase 3."}));
+      foot.append(el("button",{class:"btn",onclick:()=>{ W.step=2; draw(md); },text:"Retour"}), el("button",{class:"btn accent",onclick:()=>{
+        const sc = {id:uid(), type:W.type, ecole:W.ecole, titre:W.titre, echeance:W.echeance, cree:today(), types:st.defaut.slice(), charte:"", elements:[]};
+        [...W.picks].sort((a,b)=>a-b).forEach(i => { const p = W._src[i]; if(W.type==="programmes") sc.elements.push({id:uid(), titre:p[3], intitule:p[3], propose:p[4], niveau:p[1], pole:p[2], valid:"À valider", kw:"", vol:null, contenus:[]}); else sc.elements.push({id:uid(), titre:p[2], intitule:p[2], metier:p[2], programme:p[1], prio:p[3], valid:"À valider", kw:"", vol:null, contenus:[]}); });
+        W.coller.split(/\n/).map(x=>x.trim()).filter(Boolean).forEach(t => sc.elements.push({id:uid(), titre:t, intitule:t, metier: W.type==="metiers" ? t : undefined, valid:"À valider", kw:"", vol:null, contenus:[]}));
+        S.scenarios.unshift(sc); log("Scénario créé : "+sc.titre+" ("+sc.elements.length+" éléments)"); save(); closeModal(); openScen(sc.id); toast("Scénario créé : l’école est invitée à valider les éléments."); },text:"Créer le scénario"}));
+    }
+    md.append(foot);
+  };
+  openModal(draw);
+}
+
+/* ---------- processus ---------- */
+function renderProcess(m){
+  m.append(el("h1",{text:"Processus de production"}), el("p",{class:"lede",text:"Chaque contenu suit les mêmes quatre étapes, quel que soit le scénario. Ce qui change selon le type de contenu : qui produit, et avec quel outil."}));
+  const ol = el("ol",{class:"phases"});
+  [["Brief SEO/GEO","Pixalione","Mot-clé, balisage, gap sémantique, maillage, modules GEO."],["Génération","Outil IA ou interne","Draft & Goal avec les faits et la charte fournis par Omnes."],["Contrôle","Automatique + relecture","Longueurs, couverture du gap, URL des liens. Si besoin : à reprendre."],["Publication","Pôle contenu","Mise en ligne dans le CMS et ajout des liens entrants."]]
+    .forEach((p,i) => ol.append(el("li",null, el("span",{class:"num",text:"Étape "+(i+1)}), el("b",{text:p[0]}), el("span",{class:"who2",text:p[1]}), el("div",{class:"note",style:"margin-top:4px",text:p[2]}))));
+  m.append(ol);
+  m.append(el("h2",{text:"Qui produit quoi"}));
+  const t = el("table"), tb = el("tbody"); t.append(el("thead",null, el("tr",null, el("th",{text:"Type de contenu"}), el("th",{text:"Production"}), el("th",{text:"Validation de l’école"}))));
+  for(const c of Object.values(CTYPES)) tb.append(el("tr",null, el("td",{text:c.nom}), el("td",null, el("span",{class:"tag "+(c.dg?"dg":"int"),text:c.prod})), el("td",{class:"note",text:"Informée, retours possibles"})));
+  t.append(tb); m.append(el("div",{class:"scroll"}, t));
+  m.append(el("h2",{text:"Scénarios d’entrée"}));
+  const g = el("div",{class:"tasks"});
+  for(const st of Object.values(STYPES)){ const c = el("section",{class:"task"}, el("h3",null, el("span",{text:st.nom})), el("p",{text:st.desc}));
+    const ul = el("ul",{class:"tlist",style:"max-height:none"}); st.phases.forEach((p,i)=>ul.append(el("li",null, el("div",null, (i+1)+". "+p[0]), el("span",{class:"note",text:ROLES.find(r=>r.id===p[1]).nom})))); c.append(ul); g.append(c); }
+  m.append(g);
+}
+
+$("#reset").addEventListener("click", () => { if(!confirm("Réinitialiser la démo ? Vos actions seront effacées.")) return; closeContent(); S = seed(); save(); UI.view="home"; render(); toast("Démo réinitialisée."); });
+save(); render();
+</script>
+</body>
+</html>
