@@ -4,7 +4,7 @@
  *   const A = SupabaseAdapter.create({ url, anonKey });
  *   A.db    : doc(chemin) / collection(chemin), chemins "ecoles/<ecole>/<collection>[/<id>]"
  *   A.user  : id(), can("data.write"), profiles(ids), setEcole(code), refreshRights()
- *   A.auth  : getSession(), onChange(cb), signInWithEmail(email), signOut()
+ *   A.auth  : getSession(), onChange(cb), signInWithPassword(email, mdp), changePassword(ancien, nouveau), signOut()
  *
  * Correspondances : documents(ecole, collection, doc_id, data, by, at) pour toutes les collections,
  * history(id, ecole, data, by, at) pour "history". Les champs "by" et "at" que le code d'index.html

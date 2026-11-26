@@ -528,8 +528,9 @@ td.id{font-family:var(--font-b);font-weight:600;white-space:nowrap}
 </aside>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="vendor/supabase-js-2.119.0.umd.js"></script>
-<script src="supabase-adapter.js"></script>
+<!-- Paramètre ?v= : à changer à chaque modification de ces fichiers, pour ne jamais servir une ancienne copie en cache. -->
+<script src="vendor/supabase-js-2.119.0.umd.js?v=20261126-2"></script>
+<script src="supabase-adapter.js?v=20261126-2"></script>
 <script>
 // Noms d'affichage des écoles. L'étude elle-même (contenus, mots-clés, volumes) n'est PAS dans le code :
 // elle est lue dans la table etudes après connexion (RLS : membres de l'école), puis mise en cache ici.
@@ -1858,16 +1859,19 @@ function stopSession(){
 }
 (async function init(){
   if(!window.SupabaseAdapter || !window.supabase){ setLogin("loading", "Le module de connexion n’a pas pu être chargé. Rechargez la page.", true); return; }
+  const OBSOLETE = "Une ancienne version de la page est en cache. Rechargez-la avec Ctrl + Maj + R (Cmd + Maj + R sur Mac).";
   try{ A = SupabaseAdapter.create({url:SUPABASE_URL, anonKey:SUPABASE_ANON_KEY}); }
   catch(e){ setLogin("loading", "Connexion impossible pour le moment.", true); return; }
   S.user = A.user;
+  if(typeof A.auth.signInWithPassword !== "function" || typeof A.auth.changePassword !== "function"){ setLogin("loading", OBSOLETE, true); return; }
   $("#login-form").addEventListener("submit", async e => {
     e.preventDefault();
     const mail = $("#login-email").value.trim(), pass = $("#login-pass").value, btn = $("#login-btn");
     if(!/^\S+@\S+\.\S+$/.test(mail)){ setLogin("form", "Adresse e-mail invalide.", true); return; }
     if(!pass){ setLogin("form", "Saisissez votre mot de passe.", true); return; }
     btn.disabled = true; setLogin("form", "Connexion en cours…");
-    const r = await A.auth.signInWithPassword(mail, pass);
+    let r;
+    try{ r = await A.auth.signInWithPassword(mail, pass); }catch(err){ r = {ok:false, reason:"server"}; }
     btn.disabled = false;
     if(r.ok){ $("#login-pass").value = ""; return; }          // la suite est gérée par onChange
     $("#login-pass").value = "";
@@ -1885,7 +1889,8 @@ function stopSession(){
     if(nw !== nw2){ setLogin("pwd", "La confirmation ne correspond pas au nouveau mot de passe.", true); return; }
     if(nw === cur){ setLogin("pwd", "Le nouveau mot de passe doit être différent de l’ancien.", true); return; }
     btn.disabled = true; setLogin("pwd", "Enregistrement…");
-    const r = await A.auth.changePassword(cur, nw);
+    let r;
+    try{ r = await A.auth.changePassword(cur, nw); }catch(err){ r = {ok:false, reason:"server"}; }
     btn.disabled = false;
     if(r.ok){ closePwd(); banner("Votre mot de passe a été modifié."); setTimeout(() => { if($("#banner").textContent === "Votre mot de passe a été modifié.") banner(""); applyRights(); }, 4000); return; }
     const msgs = {current:"Le mot de passe actuel est incorrect.", weak:"Ce mot de passe est refusé : choisissez-en un plus long ou plus complexe.", same:"Le nouveau mot de passe doit être différent de l’ancien.", rate:"Trop de tentatives : réessayez dans quelques minutes.", server:"Modification impossible pour le moment. Réessayez plus tard."};

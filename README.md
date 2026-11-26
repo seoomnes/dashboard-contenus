@@ -83,3 +83,7 @@ node scripts/creer-utilisateur.mjs <email> --reset                # régénère 
 ```
 
 Le mot de passe généré est affiché une seule fois. La clé `service_role` est lue à l'exécution via l'API de gestion (variables `SUPABASE_ACCESS_TOKEN` et `SUPABASE_PROJECT_REF`) et n'est jamais écrite ni affichée. Chaque utilisateur peut changer son mot de passe depuis l'en-tête (« Changer mon mot de passe »).
+
+## Publication et cache
+
+GitHub Pages sert chaque fichier avec un cache d'environ 10 minutes. `index.html` charge `supabase-adapter.js` et `vendor/...` avec un paramètre `?v=` : **changez-le dans index.html à chaque modification de ces deux fichiers** pour qu'aucune ancienne copie ne soit réutilisée.
