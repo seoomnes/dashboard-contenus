@@ -69,6 +69,17 @@ Les champs `by` (identifiant de l'auteur) et `at` (date ISO) sont ajoutés à ch
 
 ## Utilisation
 
-Servir le dossier en local (`python3 -m http.server 3000`) puis ouvrir `http://localhost:3000`. Le dashboard demande une connexion par lien magique (compte invité dans Supabase, avec une ligne dans `membres`) ; l'étude et le suivi sont lus après connexion. Le déploiement et Search Console sont décrits dans [MIGRATION.md](MIGRATION.md).
+Servir le dossier en local (`python3 -m http.server 3000`) puis ouvrir `http://localhost:3000`. Le dashboard demande une connexion e-mail + mot de passe (compte créé par un admin avec `scripts/creer-utilisateur.mjs`, qui ajoute aussi la ligne `membres`) ; l'étude et le suivi sont lus après connexion. Le déploiement et Search Console sont décrits dans [MIGRATION.md](MIGRATION.md).
 
 Dépendances chargées à la demande depuis un CDN : `mammoth` (import `.docx`) et `xlsx` (import des exports Discover / News).
+
+## Comptes utilisateurs
+
+Les inscriptions sont fermées : seuls les administrateurs créent des comptes (mot de passe de 10 caractères minimum, compte confirmé d'office).
+
+```bash
+node scripts/creer-utilisateur.mjs <email> <ecole> <role> <nom>   # role : lecteur | editeur | admin
+node scripts/creer-utilisateur.mjs <email> --reset                # régénère le mot de passe
+```
+
+Le mot de passe généré est affiché une seule fois. La clé `service_role` est lue à l'exécution via l'API de gestion (variables `SUPABASE_ACCESS_TOKEN` et `SUPABASE_PROJECT_REF`) et n'est jamais écrite ni affichée. Chaque utilisateur peut changer son mot de passe depuis l'en-tête (« Changer mon mot de passe »).

@@ -136,11 +136,11 @@ Les champs `by` et `at` du code actuel passent dans les colonnes du même nom. L
 
 Remplacer chaque `onSnapshot` par un abonnement **Supabase Realtime** (`supabase.channel(...).on('postgres_changes', { table, filter: 'ecole=eq.<e>' }, ...)`), précédé d'un `select` initial pour le premier état. Activer la réplication Realtime sur `documents` et `history`. À chaque changement d'école, se désabonner (`removeChannel`) : c'est déjà le rôle du tableau `U` dans `subscribe()`. L'adaptateur renvoie des objets `snap.docs[].id / .data() / .exists` et `snap.metadata.fromCache = false`.
 
-### 2.4 Authentification par lien magique
+### 2.4 Authentification par e-mail et mot de passe
 
-- Activer le fournisseur **Email** de Supabase Auth avec OTP / lien magique (désactiver les mots de passe).
-- Ajouter un écran de connexion : champ e-mail, `supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin } })`, message « Un lien vous a été envoyé ».
-- Restreindre les inscriptions : liste blanche des domaines Omnes, ou création des utilisateurs par invitation (`inviteUserByEmail`) uniquement ; désactiver l'inscription libre.
+- Activer le fournisseur **Email** de Supabase Auth avec mot de passe (10 caractères minimum), lien magique désactivé.
+- Écran de connexion : e-mail + mot de passe, `supabase.auth.signInWithPassword({ email, password })`, messages d'erreur en français ; changement de mot de passe via `updateUser({ password })`.
+- Restreindre les inscriptions : liste blanche des domaines Omnes, ou création des comptes par un admin uniquement (`scripts/creer-utilisateur.mjs`, API admin d'Auth) ; inscription libre désactivée.
 - Définir les URL de redirection autorisées (domaine Vercel et domaine personnalisé).
 
 Remplacement de l'API `user` :
@@ -250,7 +250,7 @@ Dans les deux cas : renseigner `S.mcp` (ou un drapeau `S.gscDispo`) après le ch
 ## 4. Déploiement et ordre conseillé
 
 1. Créer le projet Supabase, appliquer le schéma et les politiques RLS (sections 2.2 et 2.5).
-2. Activer l'authentification par lien magique, créer les premiers utilisateurs et leurs lignes `membres`.
+2. Activer l'authentification par mot de passe, créer les premiers utilisateurs et leurs lignes `membres`.
 3. Écrire l'adaptateur `db` / `user` et remplacer l'initialisation (lignes 1749 à 1759) ; vérifier chaque onglet, école par école.
 4. Migrer les données existantes (section 2.6).
 5. Ajouter `api/gsc.js` et remplacer `S.mcp` (section 3).

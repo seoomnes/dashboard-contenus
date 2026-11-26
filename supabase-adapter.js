@@ -37,7 +37,7 @@
   function create({ url, anonKey }) {
     if (!global.supabase || !global.supabase.createClient) throw new Error("supabase-js non chargé");
     const client = global.supabase.createClient(url, anonKey, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "implicit" },
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, flowType: "implicit" },
     });
 
     let session = null;
@@ -58,16 +58,30 @@
         const { data } = client.auth.onAuthStateChange((event, s) => { session = s || null; if (!s) droits = null; cb(event, s || null); });
         return () => data.subscription.unsubscribe();
       },
-      // Renvoie { ok:true } même pour une adresse inconnue (pas d'énumération des comptes).
-      async signInWithEmail(email) {
-        const { error } = await client.auth.signInWithOtp({
-          email, options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname },
-        });
-        if (error) {
-          if (error.status === 429 || /rate limit|too many|seconds/i.test(error.message || "")) return { ok: false, reason: "rate" };
-          if (error.status >= 500) return { ok: false, reason: "server" };
-        }
-        return { ok: true };
+      // Connexion e-mail + mot de passe. Retour : { ok:true } ou { ok:false, reason: "invalid" | "rate" | "server" | "network" }.
+      async signInWithPassword(email, password) {
+        let error;
+        try { ({ error } = await client.auth.signInWithPassword({ email, password })); }
+        catch (e) { return { ok: false, reason: "network" }; }
+        if (!error) return { ok: true };
+        if (error.status === 429 || /rate limit|too many/i.test(error.message || "")) return { ok: false, reason: "rate" };
+        if (error.status >= 500) return { ok: false, reason: "server" };
+        if (/fetch|network/i.test(error.message || "") && !error.status) return { ok: false, reason: "network" };
+        return { ok: false, reason: "invalid" };
+      },
+      // Change le mot de passe après avoir vérifié l'ancien. Retour : { ok:true } ou { ok:false, reason: "current" | "weak" | "same" | "rate" | "server" }.
+      async changePassword(current, next) {
+        const email = session && session.user && session.user.email;
+        if (!email) return { ok: false, reason: "server" };
+        const chk = await client.auth.signInWithPassword({ email, password: current });
+        if (chk.error) return { ok: false, reason: chk.error.status === 429 ? "rate" : "current" };
+        const { error } = await client.auth.updateUser({ password: next });
+        if (!error) return { ok: true };
+        const m = error.message || "";
+        if (/different from the old|same/i.test(m)) return { ok: false, reason: "same" };
+        if (/password|weak|characters/i.test(m) && error.status < 500) return { ok: false, reason: "weak" };
+        if (error.status === 429) return { ok: false, reason: "rate" };
+        return { ok: false, reason: "server" };
       },
       async signOut() { droits = null; noms.clear(); await client.auth.signOut(); },
     };

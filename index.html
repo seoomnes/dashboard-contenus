@@ -294,15 +294,17 @@ td.id{font-family:var(--font-b);font-weight:600;white-space:nowrap}
 .src{font-size:12px;color:var(--muted);margin-top:28px;border-top:1px solid var(--line);padding-top:12px}
 .soon{padding:40px 20px;text-align:center}
 .soon h2{margin:0 0 8px}
-/* Connexion (lien magique) */
+/* Connexion (e-mail + mot de passe) */
 .login{position:fixed;inset:0;z-index:100;background:var(--paper);display:flex;align-items:center;justify-content:center;padding:20px}
 .login[hidden]{display:none}
 .login-card{width:100%;max-width:400px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:28px 24px;box-shadow:var(--shadow)}
 .login-card h1{font:700 22px/1.2 var(--font-d);margin:0 0 6px;color:var(--ink)}
 .login-card p{margin:0 0 16px;color:var(--muted);font-size:14px;line-height:1.45}
 .login-card label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
-.login-card input[type=email]{width:100%;box-sizing:border-box;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:15px;margin-bottom:12px}
+.login-card input[type=email],.login-card input[type=password]{width:100%;box-sizing:border-box;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:15px;margin-bottom:12px}
 .login-card .btn{width:100%;padding:10px 12px;font-size:14px}
+.login-card .btn.ghost{margin-top:8px;border:1px solid var(--line);background:transparent;color:var(--ink)}
+.login-card .hint{font-size:12.5px;color:var(--muted);margin:-6px 0 12px}
 .login-msg{margin-top:14px;font-size:13.5px;line-height:1.45;color:var(--ink)}
 .login-msg.err{color:var(--danger)}
 .session{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12.5px;color:rgba(255,255,255,.85)}
@@ -319,8 +321,21 @@ td.id{font-family:var(--font-b);font-weight:600;white-space:nowrap}
     <p id="login-intro">Chargement…</p>
     <form id="login-form" hidden novalidate>
       <label for="login-email">Adresse e-mail</label>
-      <input type="email" id="login-email" autocomplete="email" inputmode="email" placeholder="Votre adresse e-mail" required>
-      <button class="btn primary" type="submit" id="login-btn">Recevoir un lien de connexion</button>
+      <input type="email" id="login-email" autocomplete="username" inputmode="email" placeholder="Votre adresse e-mail" required>
+      <label for="login-pass">Mot de passe</label>
+      <input type="password" id="login-pass" autocomplete="current-password" required>
+      <button class="btn primary" type="submit" id="login-btn">Se connecter</button>
+    </form>
+    <form id="pwd-form" hidden novalidate>
+      <label for="pwd-cur">Mot de passe actuel</label>
+      <input type="password" id="pwd-cur" autocomplete="current-password" required>
+      <label for="pwd-new">Nouveau mot de passe</label>
+      <input type="password" id="pwd-new" autocomplete="new-password" minlength="10" required>
+      <p class="hint">10 caractères minimum.</p>
+      <label for="pwd-new2">Confirmer le nouveau mot de passe</label>
+      <input type="password" id="pwd-new2" autocomplete="new-password" required>
+      <button class="btn primary" type="submit" id="pwd-btn">Enregistrer</button>
+      <button class="btn ghost" type="button" id="pwd-cancel">Annuler</button>
     </form>
     <div class="login-msg" id="login-msg" role="status" aria-live="polite"></div>
   </div>
@@ -337,7 +352,7 @@ td.id{font-family:var(--font-b);font-weight:600;white-space:nowrap}
         <button class="axis" aria-pressed="false" data-soon="editorial">Éditorial<small>V2</small></button>
         <button class="axis" aria-pressed="false" id="ax-med">Discover &amp; News</button>
       </div>
-      <div class="session" id="session" hidden><span id="session-mail"></span><button class="btn ghost" id="logout" type="button">Se déconnecter</button></div>
+      <div class="session" id="session" hidden><span id="session-mail"></span><button class="btn ghost" id="chpwd" type="button">Changer mon mot de passe</button><button class="btn ghost" id="logout" type="button">Se déconnecter</button></div>
     </div>
     <nav class="tabs" role="tablist">
       <button class="tab" role="tab" aria-selected="true" data-view="overview" id="t-overview">Vue d’ensemble</button>
@@ -1784,7 +1799,7 @@ async function resolveNames(ids){
   const need = [...new Set(ids.filter(Boolean))]; if(!need.length) return;
   try{ const ps = await S.user.profiles(need); for(const id of need){ S.names[id] = (ps[id] && ps[id].name) || "Quelqu’un"; } }catch(e){}
 }
-/* ---------- connexion Supabase (lien magique) ---------- */
+/* ---------- connexion Supabase (e-mail + mot de passe) ---------- */
 // URL du projet et clé « anon » : publiques par conception. La sécurité repose sur la RLS (voir supabase/migrations).
 const SUPABASE_URL = "https://jdgnvmtmxyeddyioubgp.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpkZ252bXRteHllZGR5aW91YmdwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2ODQzMzUsImV4cCI6MjExMTI2MDMzNX0.1Jh8834Zv2SVXDv6-1bY1fAiNyz4g7dvwss_Zlwes_Y";
@@ -1793,7 +1808,8 @@ let A = null, currentUid = null;
 function setLogin(state, msg, isErr){
   $("#login").hidden = state === "off";
   $("#login-form").hidden = state !== "form";
-  $("#login-intro").textContent = state === "loading" ? "Chargement…" : "Saisissez votre adresse e-mail professionnelle : vous recevrez un lien de connexion.";
+  $("#pwd-form").hidden = state !== "pwd";
+  $("#login-intro").textContent = state === "loading" ? "Chargement…" : state === "pwd" ? "Changer mon mot de passe" : "Connectez-vous avec votre adresse e-mail et votre mot de passe.";
   const m = $("#login-msg"); m.textContent = msg || ""; m.classList.toggle("err", !!isErr);
 }
 function resetData(){
@@ -1842,21 +1858,38 @@ function stopSession(){
 }
 (async function init(){
   if(!window.SupabaseAdapter || !window.supabase){ setLogin("loading", "Le module de connexion n’a pas pu être chargé. Rechargez la page.", true); return; }
-  const h = new URLSearchParams((location.hash||"").slice(1));
-  let linkErr = "";
-  if(h.get("error_code") || h.get("error")){ linkErr = "Ce lien a expiré ou a déjà été utilisé. Demandez-en un nouveau."; history.replaceState(null, "", location.pathname + location.search); }
   try{ A = SupabaseAdapter.create({url:SUPABASE_URL, anonKey:SUPABASE_ANON_KEY}); }
   catch(e){ setLogin("loading", "Connexion impossible pour le moment.", true); return; }
   S.user = A.user;
   $("#login-form").addEventListener("submit", async e => {
     e.preventDefault();
-    const mail = $("#login-email").value.trim(), btn = $("#login-btn");
+    const mail = $("#login-email").value.trim(), pass = $("#login-pass").value, btn = $("#login-btn");
     if(!/^\S+@\S+\.\S+$/.test(mail)){ setLogin("form", "Adresse e-mail invalide.", true); return; }
-    btn.disabled = true;
-    const r = await A.auth.signInWithEmail(mail);
+    if(!pass){ setLogin("form", "Saisissez votre mot de passe.", true); return; }
+    btn.disabled = true; setLogin("form", "Connexion en cours…");
+    const r = await A.auth.signInWithPassword(mail, pass);
     btn.disabled = false;
-    if(r.ok) setLogin("form", "Si cette adresse est autorisée, un lien de connexion vient de lui être envoyé. Ouvrez-le sur cet appareil.");
-    else setLogin("form", r.reason==="rate" ? "Trop de demandes pour le moment : réessayez dans quelques minutes." : "Envoi impossible pour le moment. Réessayez plus tard.", true);
+    if(r.ok){ $("#login-pass").value = ""; return; }          // la suite est gérée par onChange
+    $("#login-pass").value = "";
+    const msgs = {invalid:"Adresse e-mail ou mot de passe incorrect.", rate:"Trop de tentatives : réessayez dans quelques minutes.", network:"Connexion impossible : vérifiez votre réseau et réessayez.", server:"Le service de connexion est indisponible. Réessayez plus tard."};
+    setLogin("form", msgs[r.reason] || msgs.server, true);
+  });
+  const closePwd = () => { ["#pwd-cur","#pwd-new","#pwd-new2"].forEach(i => $(i).value = ""); setLogin("off"); };
+  $("#chpwd").addEventListener("click", () => setLogin("pwd"));
+  $("#pwd-cancel").addEventListener("click", closePwd);
+  $("#pwd-form").addEventListener("submit", async e => {
+    e.preventDefault();
+    const cur = $("#pwd-cur").value, nw = $("#pwd-new").value, nw2 = $("#pwd-new2").value, btn = $("#pwd-btn");
+    if(!cur){ setLogin("pwd", "Saisissez votre mot de passe actuel.", true); return; }
+    if(nw.length < 10){ setLogin("pwd", "Le nouveau mot de passe doit contenir au moins 10 caractères.", true); return; }
+    if(nw !== nw2){ setLogin("pwd", "La confirmation ne correspond pas au nouveau mot de passe.", true); return; }
+    if(nw === cur){ setLogin("pwd", "Le nouveau mot de passe doit être différent de l’ancien.", true); return; }
+    btn.disabled = true; setLogin("pwd", "Enregistrement…");
+    const r = await A.auth.changePassword(cur, nw);
+    btn.disabled = false;
+    if(r.ok){ closePwd(); banner("Votre mot de passe a été modifié."); setTimeout(() => { if($("#banner").textContent === "Votre mot de passe a été modifié.") banner(""); applyRights(); }, 4000); return; }
+    const msgs = {current:"Le mot de passe actuel est incorrect.", weak:"Ce mot de passe est refusé : choisissez-en un plus long ou plus complexe.", same:"Le nouveau mot de passe doit être différent de l’ancien.", rate:"Trop de tentatives : réessayez dans quelques minutes.", server:"Modification impossible pour le moment. Réessayez plus tard."};
+    setLogin("pwd", msgs[r.reason] || msgs.server, true);
   });
   $("#logout").addEventListener("click", () => { A.auth.signOut(); });
   let s = null;
@@ -1868,7 +1901,7 @@ function stopSession(){
     currentUid = id;
     if(id) await startSession(); else { stopSession(); setLogin("form"); }
   });
-  if(currentUid) await startSession(); else setLogin("form", linkErr, !!linkErr);
+  if(currentUid) await startSession(); else setLogin("form");
 })();
 </script>
 </body>
